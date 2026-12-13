@@ -169,8 +169,13 @@ class ReturnLoadsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final List<ReturnLoad> all = ref.watch(returnLoadsProvider);
     final List<ReturnLoad> accepted = ref.watch(acceptedReturnLoadsProvider);
+    final Set<String> acceptedIds = accepted.map((load) => load.id).toSet();
+    final int openCount = all
+        .where((load) => !acceptedIds.contains(load.id))
+        .length;
     final TripModel? trip = ref.watch(activeTripProvider);
     final double projected = ref.watch(projectedTourEarningsProvider);
     final TextTheme text = Theme.of(context).textTheme;
@@ -186,7 +191,7 @@ class ReturnLoadsScreen extends ConsumerWidget {
         actions: <Widget>[
           IconButton(
             tooltip: 'Earnings',
-            onPressed: () => context.go('/porter/earnings'),
+            onPressed: () => context.push('/porter/earnings'),
             icon: const Icon(Icons.show_chart_rounded, size: 20),
           ),
         ],
@@ -367,25 +372,30 @@ class ReturnLoadsScreen extends ConsumerWidget {
             ],
             const SizedBox(height: 18),
             SectionHeader(
-              title: 'Return opportunities',
-              subtitle:
-                  '${all.length - accepted.length} open • capacity checked against your vehicle',
+              title: l10n.porterHome_returnOpportunities,
+              subtitle: l10n.porterHome_returnOpportunitiesSubtitle(openCount),
             ),
             const SizedBox(height: 9),
             for (final ReturnLoad load in all) ...<Widget>[
               _ReturnLoadCard(
                 load: load,
-                accepted: accepted.any((ReturnLoad item) => item.id == load.id),
+                accepted: acceptedIds.contains(load.id),
                 onAttach: () => _attach(context, ref, load),
                 onWhyNot: () => _whyNot(context, load),
               ),
               const SizedBox(height: 9),
             ],
-            if (accepted.length == all.length)
-              const EmptyState(
-                icon: Icons.check_circle_outline_rounded,
-                title: 'Home leg is full',
-                message: 'Every return opportunity in this demo is attached. Check earnings or open route control to review the corridor.',
+            if (openCount == 0)
+              EmptyState(
+                icon: accepted.isEmpty
+                    ? Icons.inventory_2_outlined
+                    : Icons.check_circle_outline_rounded,
+                title: accepted.isEmpty
+                    ? l10n.porterHome_noReturnLoadsFound
+                    : l10n.porterHome_homeLegFull,
+                message: accepted.isEmpty
+                    ? l10n.porterHome_noAvailableLoadsMessage
+                    : l10n.porterHome_homeLegFullMessage,
                 compact: true,
               ),
             const SizedBox(height: 6),
@@ -407,7 +417,7 @@ class ReturnLoadsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed: () => context.go('/porter/earnings'),
+              onPressed: () => context.push('/porter/earnings'),
               icon: const Icon(Icons.show_chart_rounded, size: 18),
               label: const Text('View earnings'),
             ),

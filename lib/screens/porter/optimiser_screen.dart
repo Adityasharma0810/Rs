@@ -116,17 +116,7 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: <Widget>[
-            Text(
-              'Quantum-inspired optimization',
-              style: text.headlineSmall?.copyWith(fontSize: 21),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Suggested routes are generated when you save your journey. '
-              'Review the stops and loads, then accept or reject the proposal. '
-              'Accepting books its shipments; delivery is shown only after the trip is completed. Live GPS is not connected.',
-              style: text.bodySmall?.copyWith(color: AppColors.textSecondary),
-            ),
+            Text(l10n.js_saveNote, style: text.bodySmall),
             const SizedBox(height: 16),
             if (widget.lastRun != null) ...<Widget>[
               const SizedBox(height: 16),
@@ -140,7 +130,7 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
                   child: CircularProgressIndicator(),
                 ),
               )
-            else if (proposals.isEmpty)
+            else if (proposals.isEmpty) ...<Widget>[
               _Banner(
                 icon: Icons.inbox_outlined,
                 text: widget.lastRun == null
@@ -148,8 +138,14 @@ class _OptimiserScreenState extends ConsumerState<OptimiserScreen> {
                           'optimized trip suggestions.'
                     : 'No trip proposals were created for the current '
                           'shipments and vehicles.',
-              )
-            else
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () => context.push('/porter/journey-setup'),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l10n.porterHome_planAJourney),
+              ),
+            ] else
               for (final TripModel trip in proposals)
                 _ProposalCard(
                   trip: trip,

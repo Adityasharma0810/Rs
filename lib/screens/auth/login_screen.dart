@@ -88,19 +88,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   TextField(
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: InputDecoration(
-                      labelText: l10n.email,
-                      border: const OutlineInputBorder(),
-                    ),
+                    decoration: InputDecoration(labelText: l10n.email),
                   ),
                   const SizedBox(height: 16),
                   TextField(
                     controller: _passCtrl,
                     obscureText: true,
-                    decoration: InputDecoration(
-                      labelText: l10n.password,
-                      border: const OutlineInputBorder(),
-                    ),
+                    decoration: InputDecoration(labelText: l10n.password),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 12),

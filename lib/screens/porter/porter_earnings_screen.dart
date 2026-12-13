@@ -176,7 +176,18 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
     ];
 
     return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.porterTrips_earningsTitle),
+        actions: <Widget>[
+          IconButton(
+            tooltip: l10n.porterTrips_payoutSettings,
+            onPressed: _payoutSettings,
+            icon: const Icon(Icons.account_balance_outlined),
+          ),
+        ],
+      ),
       body: SafeArea(
+        top: false,
         bottom: false,
         child: RefreshIndicator(
           onRefresh: () async {
@@ -189,22 +200,6 @@ class _PorterEarningsScreenState extends ConsumerState<PorterEarningsScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: AppSpacing.screen,
             children: <Widget>[
-              PageIntro(
-                eyebrow: l10n.porterTrips_porterWorkspace,
-                title: l10n.porterTrips_earningsTitle,
-                subtitle: l10n.porterTrips_earningsSubtitle,
-                trailing: IconButton(
-                  tooltip: l10n.porterTrips_payoutSettings,
-                  onPressed: _payoutSettings,
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: AppColors.border),
-                    minimumSize: const Size(48, 48),
-                  ),
-                  icon: const Icon(Icons.account_balance_outlined, size: 20),
-                ),
-              ),
-              const SizedBox(height: 14),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,

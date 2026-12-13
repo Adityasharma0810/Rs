@@ -19,8 +19,8 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.color,
     this.borderColor,
-    this.radius = AppRadius.lg,
-    this.elevated = true,
+    this.radius = AppRadius.md,
+    this.elevated = false,
   });
 
   final Widget child;
@@ -90,7 +90,7 @@ class SectionHeader extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
           Expanded(
             child: Column(
@@ -111,15 +111,7 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
           if (actionLabel != null && onAction != null)
-            TextButton(
-              onPressed: onAction,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                minimumSize: const Size(0, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(actionLabel!),
-            ),
+            TextButton(onPressed: onAction, child: Text(actionLabel!)),
         ],
       ),
     );
@@ -135,7 +127,6 @@ class PageIntro extends StatelessWidget {
     this.trailing,
     this.leadingIcon,
     this.leadingColor = AppColors.primary,
-    this.leadingBackground = AppColors.softGreen,
   });
 
   final String title;
@@ -144,7 +135,6 @@ class PageIntro extends StatelessWidget {
   final Widget? trailing;
   final IconData? leadingIcon;
   final Color leadingColor;
-  final Color leadingBackground;
 
   @override
   Widget build(BuildContext context) {
@@ -153,14 +143,11 @@ class PageIntro extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         if (leadingIcon != null) ...<Widget>[
-          IconBubble(
-            icon: leadingIcon!,
-            color: leadingColor,
-            background: leadingBackground,
-            size: 48,
-            iconSize: 24,
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Icon(leadingIcon, color: leadingColor, size: 24),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
         ],
         Expanded(
           child: Column(
@@ -555,6 +542,46 @@ class InfoBanner extends StatelessWidget {
   }
 }
 
+class DashboardMetrics extends StatelessWidget {
+  const DashboardMetrics({super.key, required this.items});
+
+  final List<({String label, String value})> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (final item in items)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Column(
+                  children: <Widget>[
+                    Text(
+                      item.value,
+                      textAlign: TextAlign.center,
+                      style: text.titleLarge,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.label,
+                      textAlign: TextAlign.center,
+                      style: text.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class StatTile extends StatelessWidget {
   const StatTile({
     super.key,
@@ -604,10 +631,8 @@ class StatTile extends StatelessWidget {
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.2,
-            ),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: AppColors.textSecondary, height: 1.2),
           ),
           if (helper != null) ...<Widget>[
             const SizedBox(height: 2),
@@ -1010,9 +1035,8 @@ class LoadingState extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             message ?? context.l10n.loadingMessage,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -1057,10 +1081,7 @@ class ErrorState extends StatelessWidget {
           ),
           if (onRetry != null) ...<Widget>[
             const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: onRetry,
-              child: Text(context.l10n.retry),
-            ),
+            OutlinedButton(onPressed: onRetry, child: Text(context.l10n.retry)),
           ],
         ],
       ),
@@ -1144,7 +1165,6 @@ class ActionTile extends StatelessWidget {
     this.onTap,
     this.trailing,
     this.iconColor = AppColors.primary,
-    this.iconBackground = AppColors.softGreen,
   });
 
   final IconData icon;
@@ -1153,7 +1173,6 @@ class ActionTile extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
   final Color iconColor;
-  final Color iconBackground;
 
   @override
   Widget build(BuildContext context) {
@@ -1161,15 +1180,13 @@ class ActionTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
         child: Row(
           children: <Widget>[
-            IconBubble(
-              icon: icon,
-              color: iconColor,
-              background: iconBackground,
-              size: 38,
-              iconSize: 18,
+            SizedBox(
+              width: 32,
+              height: 32,
+              child: Icon(icon, color: iconColor, size: 21),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1181,10 +1198,7 @@ class ActionTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       subtitle!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
-                        fontSize: 11.5,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ],
@@ -1258,7 +1272,7 @@ class FormCard extends StatelessWidget {
           Row(
             children: <Widget>[
               if (icon != null) ...<Widget>[
-                IconBubble(icon: icon!, size: 32, iconSize: 16),
+                Icon(icon, color: AppColors.primary, size: 20),
                 const SizedBox(width: 9),
               ],
               Expanded(
@@ -1419,42 +1433,51 @@ class LabeledIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-      child: Material(
-        color: backgroundColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: borderColor),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Badge(
-                  isLabelVisible: badgeCount > 0,
-                  label: Text('$badgeCount'),
-                  child: IconTheme(
-                    data: IconThemeData(color: foregroundColor, size: 20),
-                    child: icon,
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      button: true,
+      enabled: onPressed != null,
+      label: label,
+      value: badgeCount > 0 ? '$badgeCount' : null,
+      onTap: onPressed,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        child: Material(
+          color: backgroundColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: borderColor),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onPressed,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Badge(
+                    isLabelVisible: badgeCount > 0,
+                    label: Text('$badgeCount'),
+                    child: IconTheme(
+                      data: IconThemeData(color: foregroundColor, size: 20),
+                      child: icon,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontSize: 11,
-                    color: foregroundColor,
-                    fontWeight: FontWeight.w700,
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontSize: 11,
+                      color: foregroundColor,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

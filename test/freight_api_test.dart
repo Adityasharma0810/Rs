@@ -272,6 +272,7 @@ void main() {
 
     await notifier.cancelRequest(id);
     expect(api.calls, contains('PATCH /api/shipments/SH-1/cancel'));
+    expect(api.calls, isNot(contains('POST /api/optimization/reoptimize')));
     expect(
       container.read(freightProvider).value!.shipments.single.status,
       'cancelled',

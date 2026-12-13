@@ -5,7 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/constants/app_colors.dart';
 import '../data/repositories/optimization_api_repository.dart';
 import '../models/user_model.dart';
-import 'navigator_keys.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/onboarding_screen.dart';
 import '../screens/auth/signup_screen.dart';
@@ -38,6 +37,8 @@ import '../screens/splash/splash_screen.dart';
 import '../screens/welcome/welcome_screen.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/common.dart';
+import 'navigator_keys.dart';
+import 'shells.dart';
 
 abstract final class AppRoutes {
   static const String splash = '/splash';
@@ -144,20 +145,43 @@ GoRouter appRouter({
       ),
 
       // ---- Requester routes ----
-      GoRoute(
-        path: AppRoutes.requesterHome,
-        builder: (BuildContext context, GoRouterState state) =>
-            const RequesterHomeScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.requesterRequests,
-        builder: (BuildContext context, GoRouterState state) =>
-            const MyRequestsScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.requesterExplore,
-        builder: (BuildContext context, GoRouterState state) =>
-            const ExploreLoadsScreen(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            RequesterShell(navigationShell: navigationShell),
+        branches: <StatefulShellBranch>[
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.requesterHome,
+                builder: (context, state) => const RequesterHomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.requesterRequests,
+                builder: (context, state) => const MyRequestsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.requesterExplore,
+                builder: (context, state) => const ExploreLoadsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.requesterProfile,
+                builder: (context, state) => const RequesterProfileScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.requesterAlerts,
@@ -166,11 +190,6 @@ GoRouter appRouter({
               role: UserRole.requester,
               showBack: false,
             ),
-      ),
-      GoRoute(
-        path: AppRoutes.requesterProfile,
-        builder: (BuildContext context, GoRouterState state) =>
-            const RequesterProfileScreen(),
       ),
       GoRoute(
         path: '/requester/post',
@@ -204,30 +223,48 @@ GoRouter appRouter({
       ),
 
       // ---- Porter routes ----
-      GoRoute(
-        path: AppRoutes.porterHome,
-        builder: (BuildContext context, GoRouterState state) =>
-            const PorterDashboardScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.porterFind,
-        builder: (BuildContext context, GoRouterState state) =>
-            const PorterFindLoadsScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.porterTrips,
-        builder: (BuildContext context, GoRouterState state) =>
-            const PorterTripsScreen(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            PorterShell(navigationShell: navigationShell),
+        branches: <StatefulShellBranch>[
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.porterHome,
+                builder: (context, state) => const PorterDashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.porterFind,
+                builder: (context, state) => const PorterFindLoadsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.porterTrips,
+                builder: (context, state) => const PorterTripsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.porterProfile,
+                builder: (context, state) => const PorterProfileScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.porterEarnings,
         builder: (BuildContext context, GoRouterState state) =>
             const PorterEarningsScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.porterProfile,
-        builder: (BuildContext context, GoRouterState state) =>
-            const PorterProfileScreen(),
       ),
       GoRoute(
         path: '/porter/journey-setup',

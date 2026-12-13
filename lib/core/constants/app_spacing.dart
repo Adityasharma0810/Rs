@@ -14,6 +14,14 @@ abstract final class AppSpacing {
   static const EdgeInsets screen = EdgeInsets.fromLTRB(20, 8, 20, 28);
   static const EdgeInsets card = EdgeInsets.all(16);
   static const EdgeInsets cardLarge = EdgeInsets.all(20);
+
+  static EdgeInsets dashboard(double width) {
+    const double maxContentWidth = 640;
+    final double inset = width > maxContentWidth + 40
+        ? (width - maxContentWidth) / 2
+        : xl;
+    return EdgeInsets.fromLTRB(inset, 20, inset, 28);
+  }
 }
 
 abstract final class AppRadius {

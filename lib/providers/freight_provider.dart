@@ -242,20 +242,8 @@ class FreightNotifier extends AsyncNotifier<FreightState> {
 
   Future<void> cancelShipment(String id) async {
     await _ensureReady();
+    // The API only allows cancellation when there is no active trip assignment.
     await _shipmentsRepo.cancelShipment(id);
-    // Notify the engine so proposed trips carrying this shipment are
-    // dissolved and the rest is re-optimized. Best effort: the cancellation
-    // already succeeded, so a re-optimization failure must not mask it.
-    try {
-      await _optimizationRepo.reoptimize(<Map<String, dynamic>>[
-        <String, dynamic>{
-          'kind': 'shipment_cancelled',
-          'shipment_ids': <String>[id],
-        },
-      ]);
-    } on Object {
-      // Surfaced on the next optimization run instead.
-    }
     await refresh();
   }
 

@@ -1,20 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/constants/app_colors.dart';
 import '../l10n/l10n.dart';
-import '../providers/porter_provider.dart';
-import '../providers/requester_provider.dart';
 
-class RequesterShell extends ConsumerWidget {
+class RequesterShell extends StatelessWidget {
   const RequesterShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final int unread = ref.watch(requesterUnreadProvider);
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
       body: navigationShell,
@@ -37,16 +33,8 @@ class RequesterShell extends ConsumerWidget {
             label: l10n.navExplore,
           ),
           NavigationDestination(
-            icon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text('$unread'),
-              child: const Icon(Icons.person_outline_rounded),
-            ),
-            selectedIcon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text('$unread'),
-              child: const Icon(Icons.person_rounded),
-            ),
+            icon: const Icon(Icons.person_outline_rounded),
+            selectedIcon: const Icon(Icons.person_rounded),
             label: l10n.navProfile,
           ),
         ],
@@ -55,14 +43,13 @@ class RequesterShell extends ConsumerWidget {
   }
 }
 
-class PorterShell extends ConsumerWidget {
+class PorterShell extends StatelessWidget {
   const PorterShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final int unread = ref.watch(porterUnreadProvider);
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
       body: navigationShell,
@@ -75,9 +62,9 @@ class PorterShell extends ConsumerWidget {
             label: l10n.navDashboard,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.manage_search_outlined),
-            selectedIcon: const Icon(Icons.manage_search_rounded),
-            label: l10n.navFindLoads,
+            icon: const Icon(Icons.map_outlined),
+            selectedIcon: const Icon(Icons.map_rounded),
+            label: l10n.opt_title,
           ),
           NavigationDestination(
             icon: const Icon(Icons.route_outlined),
@@ -85,16 +72,8 @@ class PorterShell extends ConsumerWidget {
             label: l10n.navMyTrips,
           ),
           NavigationDestination(
-            icon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text('$unread'),
-              child: const Icon(Icons.person_outline_rounded),
-            ),
-            selectedIcon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text('$unread'),
-              child: const Icon(Icons.person_rounded),
-            ),
+            icon: const Icon(Icons.person_outline_rounded),
+            selectedIcon: const Icon(Icons.person_rounded),
             label: l10n.navProfile,
           ),
         ],

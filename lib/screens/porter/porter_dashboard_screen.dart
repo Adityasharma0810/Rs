@@ -2,11 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/constants/app_colors.dart';
+import '../../core/api/error_mapper.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/trip_route_helper.dart';
-import '../../core/api/error_mapper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/freight_state.dart';
 import '../../providers/freight_provider.dart';
@@ -24,14 +23,14 @@ class PorterDashboardScreen extends ConsumerWidget {
     final List<TripModel> upcomingTrips = ref.watch(
       porterUpcomingTripsProvider,
     );
-    final ({double todayEarnings, int completedTrips, int utilisation})
-    metrics = ref.watch(porterMetricsProvider);
+    final metrics = ref.watch(porterMetricsProvider);
     final int unread = ref.watch(porterUnreadProvider);
-    final TextTheme text = Theme.of(context).textTheme;
+    final String name = ref.watch(currentPorterProvider).name;
     final l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
           onRefresh: () async {
             try {
@@ -45,371 +44,119 @@ class PorterDashboardScreen extends ConsumerWidget {
               }
             }
           },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: AppSpacing.screen,
-            children: <Widget>[
-              if (freight.hasError) ...<Widget>[
-                InfoBanner(
-                  title: l10n.porterHome_liveDataUnavailable,
-                  message: friendlyErrorMessage(l10n, freight.error!),
-                  tone: BannerTone.error,
-                  icon: Icons.cloud_off_outlined,
-                  actionLabel: l10n.retry,
-                  onAction: () => ref.read(freightProvider.notifier).refresh(),
-                ),
-                const SizedBox(height: 12),
-              ],
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: <Widget>[
-                            Text(
-                              l10n.porterHome_helloPorter,
-                              style: text.bodySmall?.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            SoftChip(
-                              label: l10n.porterHome_rolePorter,
-                              dense: true,
-                              icon: Icons.directions_car_outlined,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.porterHome_readyForTrips,
-                          style: text.headlineSmall?.copyWith(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  LabeledIconButton(
+          child: LayoutBuilder(
+            builder: (context, constraints) => ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: AppSpacing.dashboard(constraints.maxWidth),
+              children: <Widget>[
+                PageIntro(
+                  title: name,
+                  subtitle: l10n.porterHome_rolePorter,
+                  trailing: LabeledIconButton(
                     icon: const Icon(Icons.notifications_none_rounded),
                     label: l10n.navAlerts,
                     badgeCount: unread,
                     onPressed: () => context.push('/notifications'),
                   ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () => context.go('/porter/profile'),
-                    child: const AvatarCircle(
-                      name: 'Porter',
-                      initials: 'P',
-                      size: 42,
-                    ),
+                ),
+                const SizedBox(height: 20),
+                if (freight.hasError) ...<Widget>[
+                  InfoBanner(
+                    title: l10n.porterHome_liveDataUnavailable,
+                    message: friendlyErrorMessage(l10n, freight.error!),
+                    tone: BannerTone.error,
+                    icon: Icons.cloud_off_outlined,
+                    actionLabel: l10n.retry,
+                    onAction: () =>
+                        ref.read(freightProvider.notifier).refresh(),
                   ),
+                  const SizedBox(height: 16),
                 ],
-              ),
-              const SizedBox(height: 18),
-              _PorterHero(
-                todayEarnings: metrics.todayEarnings,
-                completedTrips: metrics.completedTrips,
-                utilisation: metrics.utilisation,
-                onNewTrip: () => context.push('/porter/journey-setup'),
-                onViewAllTrips: () => context.go('/porter/trips'),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: StatTile(
+                FilledButton.icon(
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(l10n.porterHome_startNewTrip),
+                  onPressed: () => context.push('/porter/journey-setup'),
+                ),
+                const SizedBox(height: 12),
+                DashboardMetrics(
+                  items: [
+                    (
                       label: l10n.porterHome_earningsToday,
                       value: formatRupees(metrics.todayEarnings),
-                      icon: Icons.monetization_on_outlined,
-                      accent: AppColors.success,
-                      background: AppColors.successLight,
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: StatTile(
+                    (
                       label: l10n.porterHome_completedTrips,
                       value: '${metrics.completedTrips}',
-                      icon: Icons.check_circle_outline_rounded,
-                      accent: AppColors.success,
-                      background: AppColors.successLight,
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: StatTile(
+                    (
                       label: l10n.porterHome_utilisation,
                       value: '${metrics.utilisation}%',
-                      icon: Icons.widgets_outlined,
-                      accent: AppColors.secondary,
-                      background: AppColors.softBlue,
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 22),
-              SectionHeader(
-                title: l10n.porterHome_upcomingTrips,
-                subtitle: l10n.porterHome_upcomingTripsSubtitle,
-                actionLabel: upcomingTrips.isNotEmpty
-                    ? l10n.porterHome_viewAll
-                    : null,
-                onAction: () => context.go('/porter/trips'),
-              ),
-              const SizedBox(height: 10),
-              upcomingTrips.isEmpty
-                  ? EmptyState(
-                      icon: Icons.schedule_outlined,
-                      title: l10n.porterHome_noUpcomingTrips,
-                      message: l10n.porterHome_noUpcomingTripsMessage,
-                      compact: true,
-                    )
-                  : Column(
-                      children: upcomingTrips
-                          .map(
-                            (TripModel trip) => Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: _TripSummaryCard(
-                                trip: trip,
-                                onTap: () =>
-                                    context.push('/porter/trips/${trip.id}'),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-              const SizedBox(height: 22),
-              SectionHeader(
-                title: l10n.opt_title,
-                subtitle: l10n.js_bannerMsg,
-                actionLabel: l10n.porterHome_viewAll,
-                onAction: () => context.push('/porter/optimiser'),
-              ),
-              const SizedBox(height: 16),
-              InfoBanner(
-                message: l10n.porterHome_liveDataMessage,
-                tone: BannerTone.neutral,
-                title: l10n.porterHome_liveDataTitle,
-                icon: Icons.cloud_sync_outlined,
-              ),
-              const SizedBox(height: 12),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PorterHero extends StatelessWidget {
-  const _PorterHero({
-    required this.todayEarnings,
-    required this.completedTrips,
-    required this.utilisation,
-    required this.onNewTrip,
-    required this.onViewAllTrips,
-  });
-
-  final double todayEarnings;
-  final int completedTrips;
-  final int utilisation;
-  final VoidCallback onNewTrip;
-  final VoidCallback onViewAllTrips;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    final l10n = context.l10n;
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[Color(0xFFE4F2E8), AppColors.primary],
-        ),
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.18),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: <Widget>[
-          Positioned(
-            right: -34,
-            top: -40,
-            child: Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.06),
-              ),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Container(
+                  ],
+                ),
+                const SizedBox(height: 20),
+                SectionHeader(
+                  title: l10n.porterHome_upcomingTrips,
+                  actionLabel: l10n.porterHome_viewAll,
+                  onAction: () => context.go('/porter/trips'),
+                ),
+                const SizedBox(height: 8),
+                if (upcomingTrips.isNotEmpty)
+                  AppCard(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
+                      horizontal: 12,
                       vertical: 4,
                     ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.13),
-                      borderRadius: BorderRadius.circular(100),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    child: Column(
                       children: <Widget>[
-                        Container(
-                          width: 5,
-                          height: 5,
-                          decoration: const BoxDecoration(
-                            color: AppColors.logoMint,
-                            shape: BoxShape.circle,
+                        for (final (index, trip) in upcomingTrips.indexed) ...[
+                          if (index > 0) const Divider(height: 1),
+                          ActionTile(
+                            icon: Icons.route_outlined,
+                            title: formatTripRouteTitle(l10n, trip.stops),
+                            subtitle: localizedTripStatus(l10n, trip.status),
+                            onTap: () =>
+                                context.push('/porter/trips/${trip.id}'),
                           ),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          l10n.porterHome_completedCount(completedTrips),
-                          style: text.labelSmall?.copyWith(
-                            color: Colors.white,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                        ],
                       ],
                     ),
+                  )
+                else if (freight.isLoading)
+                  const LinearProgressIndicator()
+                else if (!freight.hasError)
+                  EmptyState(
+                    icon: Icons.schedule_outlined,
+                    title: l10n.porterHome_noUpcomingTrips,
+                    message: l10n.porterHome_noUpcomingTripsMessage,
+                    compact: true,
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.porterHome_yourJourneyToday,
-                style: text.headlineMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 24,
-                  height: 1.14,
-                  letterSpacing: -0.4,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.porterHome_earnByMovingLoads,
-                style: text.bodySmall?.copyWith(
-                  color: AppColors.primary.withValues(alpha: 0.82),
-                  height: 1.45,
-                  fontSize: 11.5,
-                ),
-              ),
-              const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: onNewTrip,
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppColors.primary,
-                    minimumSize: const Size(48, 56),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    textStyle: text.labelLarge?.copyWith(
-                      color: AppColors.primary,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                    ),
+                const SizedBox(height: 24),
+                AppCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
                   ),
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text(l10n.porterHome_startNewTrip),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: onViewAllTrips,
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(48, 48),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    textStyle: text.labelMedium?.copyWith(
-                      color: Colors.white,
-                      fontSize: 11.5,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Column(
                     children: <Widget>[
-                      Flexible(
-                        child: Text(
-                          l10n.porterHome_viewAllTrips,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      ActionTile(
+                        icon: Icons.swap_horiz_rounded,
+                        title: l10n.porterHome_returnLoads,
+                        onTap: () => context.push('/porter/return-loads'),
                       ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.arrow_forward_rounded, size: 14),
+                      const Divider(height: 1),
+                      ActionTile(
+                        icon: Icons.account_balance_wallet_outlined,
+                        title: l10n.navEarnings,
+                        onTap: () => context.push('/porter/earnings'),
+                      ),
                     ],
                   ),
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TripSummaryCard extends StatelessWidget {
-  const _TripSummaryCard({required this.trip, required this.onTap});
-
-  final TripModel trip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    final l10n = context.l10n;
-    final String routeTitle = formatTripRouteTitle(l10n, trip.stops);
-    return AppCard(
-      onTap: onTap,
-      elevated: false,
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Text(
-              routeTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.titleSmall,
+              ],
             ),
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            flex: 0,
-            child: SoftChip(
-              label: localizedTripStatus(l10n, trip.status),
-              dense: true,
-            ),
-          ),
-          const SizedBox(width: 4),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
-        ],
+        ),
       ),
     );
   }

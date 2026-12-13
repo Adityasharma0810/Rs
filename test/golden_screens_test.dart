@@ -32,7 +32,9 @@ const bool _compare = bool.fromEnvironment('GOLDEN_COMPARE');
 
 String _findFlutterRoot() {
   final String? configuredRoot = Platform.environment['FLUTTER_ROOT'];
-  if (configuredRoot != null && configuredRoot.isNotEmpty) return configuredRoot;
+  if (configuredRoot != null && configuredRoot.isNotEmpty) {
+    return configuredRoot;
+  }
 
   Directory candidate = File(Platform.resolvedExecutable).parent;
   for (int i = 0; i < 8; i++) {
@@ -61,7 +63,26 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  final TestWidgetsFlutterBinding binding =
+      TestWidgetsFlutterBinding.ensureInitialized();
+  const MethodChannel pathProvider = MethodChannel(
+    'plugins.flutter.io/path_provider',
+  );
+
+  setUpAll(() async {
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(pathProvider, (
+      call,
+    ) async {
+      if (call.method == 'getApplicationCacheDirectory') {
+        return Directory('.dart_tool').absolute.path;
+      }
+      throw MissingPluginException(call.method);
+    });
+    await _loadFonts();
+  });
+  tearDownAll(() {
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(pathProvider, null);
+  });
 
   final Map<String, Widget> screens = <String, Widget>{
     'splash': const SplashScreen(),

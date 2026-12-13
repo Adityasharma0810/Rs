@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../models/notification_model.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_providers.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/freight_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
@@ -18,7 +19,7 @@ enum _NotificationFilter { all, unread }
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key, this.role, this.showBack = true});
 
-  /// When omitted, the active demo role is used.
+  /// When omitted, use the signed-in role or the role selected on welcome.
   final UserRole? role;
 
   /// Bottom-tab versions render without a back arrow.
@@ -57,7 +58,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final UserRole role = widget.role ?? ref.watch(roleProvider);
+    final UserRole role =
+        widget.role ??
+        ref.watch(authControllerProvider).valueOrNull?.role ??
+        ref.watch(roleProvider);
     final List<AppNotification> all =
         ref.watch(freightProvider).valueOrNull?.notificationsFor(role) ??
         const <AppNotification>[];

@@ -12,12 +12,12 @@ abstract final class AppColors {
   static const Color secondary = Color(0xFF3B82A0);
   static const Color secondaryLight = Color(0xFFEDF5FA);
 
-  static const Color background = Color(0xFFF6F9F6);
+  static const Color background = Color(0xFFF7F8F7);
   static const Color surface = Color(0xFFFFFFFF);
 
   static const Color textPrimary = Color(0xFF25352F);
-  static const Color textSecondary = Color(0xFF73817A);
-  static const Color textMuted = Color(0xFF9AA6A0);
+  static const Color textSecondary = Color(0xFF56645D);
+  static const Color textMuted = Color(0xFF66736D);
 
   static const Color success = Color(0xFF269B69);
   static const Color successLight = Color(0xFFE8F6EF);
@@ -26,7 +26,7 @@ abstract final class AppColors {
   static const Color error = Color(0xFFD85C5C);
   static const Color errorLight = Color(0xFFFBEDED);
 
-  static const Color border = Color(0xFFE5ECE7);
+  static const Color border = Color(0xFFDBE3DE);
   static const Color softGreen = Color(0xFFEAF5EE);
   static const Color softBlue = Color(0xFFEDF5FA);
   static const Color softGrey = Color(0xFFF1F4F2);

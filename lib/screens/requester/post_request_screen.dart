@@ -1094,15 +1094,6 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
                                   : AppColors.border,
                               width: _cargoTile == tile ? 2 : 1,
                             ),
-                            boxShadow: _cargoTile == tile
-                                ? const <BoxShadow>[
-                                    BoxShadow(
-                                      color: AppColors.shadow,
-                                      blurRadius: 12,
-                                      offset: Offset(0, 4),
-                                    ),
-                                  ]
-                                : null,
                           ),
                           child: Row(
                             children: <Widget>[
@@ -1416,15 +1407,6 @@ class _PostRequestScreenState extends ConsumerState<PostRequestScreen> {
             color: selected ? AppColors.primary : AppColors.border,
             width: selected ? 2 : 1,
           ),
-          boxShadow: selected
-              ? const <BoxShadow>[
-                  BoxShadow(
-                    color: AppColors.shadow,
-                    blurRadius: 12,
-                    offset: Offset(0, 4),
-                  ),
-                ]
-              : null,
         ),
         child: Row(
           children: <Widget>[

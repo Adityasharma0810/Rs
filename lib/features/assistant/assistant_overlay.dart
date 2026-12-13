@@ -84,6 +84,7 @@ class _AssistantOverlayState extends ConsumerState<AssistantOverlay> {
             right: 16,
             bottom: 92 + MediaQuery.of(context).padding.bottom,
             child: Semantics(
+              container: true,
               button: true,
               label: 'Ask Saathi, the AI assistant',
               child: Material(
