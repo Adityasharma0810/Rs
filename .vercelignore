@@ -1,3 +1,5 @@
+# The root file documents Flutter tooling. FastAPI uses backend/requirements.txt.
+/requirements.txt
 env.json
 .env
 backend/.env
