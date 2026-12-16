@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 /// Backend API configuration.
 /// - Android emulator: use http://10.0.2.2:8000
 /// - iOS simulator: use http://localhost:8000
@@ -6,6 +8,7 @@
 class ApiConfig {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000',
+    // Browser requests use the current deployment's /api routes.
+    defaultValue: kIsWeb ? '' : 'http://10.0.2.2:8000',
   );
 }

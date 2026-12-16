@@ -1,0 +1,8 @@
+env.json
+.env
+backend/.env
+backend/.venv/
+.dart_tool/
+build/
+android/
+**/*.pptx
