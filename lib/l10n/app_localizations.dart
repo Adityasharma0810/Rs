@@ -97,6 +97,114 @@ abstract class AppLocalizations {
     Locale('kn'),
   ];
 
+  /// No description provided for @speechUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition is unavailable. Check your connection or language pack, switch languages or type below.'**
+  String get speechUnavailable;
+
+  /// No description provided for @handoffStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start trip'**
+  String get handoffStart;
+
+  /// No description provided for @handoffFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete trip'**
+  String get handoffFinish;
+
+  /// No description provided for @pickupCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup OTP'**
+  String get pickupCode;
+
+  /// No description provided for @deliveryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Final delivery OTP'**
+  String get deliveryCode;
+
+  /// No description provided for @demoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo only · No SMS sent'**
+  String get demoCode;
+
+  /// No description provided for @codeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the four digits shown above.'**
+  String get codeInvalid;
+
+  /// No description provided for @tripAllLoads.
+  ///
+  /// In en, this message translates to:
+  /// **'This updates every shipment on the trip.'**
+  String get tripAllLoads;
+
+  /// No description provided for @driverShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share driver details'**
+  String get driverShare;
+
+  /// No description provided for @driverNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get driverNameLabel;
+
+  /// No description provided for @driverContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver phone'**
+  String get driverContact;
+
+  /// No description provided for @driverVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get driverVehicle;
+
+  /// No description provided for @senderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender phone (optional)'**
+  String get senderNumber;
+
+  /// No description provided for @senderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to pick a contact. Check the recipient before sending.'**
+  String get senderHint;
+
+  /// No description provided for @shareSmsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Messages. Copy the details instead.'**
+  String get shareSmsError;
+
+  /// No description provided for @copyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy details'**
+  String get copyDetails;
+
+  /// No description provided for @micUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No audio received. If another app is using the mic, release it or share your screen without mic audio. Retry or type below.'**
+  String get micUnavailable;
+
+  /// No description provided for @micPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Check microphone permission and speech recognition, then retry or type.'**
+  String get micPermission;
+
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:

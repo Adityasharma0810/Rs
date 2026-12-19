@@ -78,6 +78,8 @@ String formatDuration(int minutes) {
   return '${hours}h ${remaining}m';
 }
 
+String exactKg(double kg) => kg.toString().replaceFirst(RegExp(r'\.0$'), '');
+
 String formatWeight(double kg) {
   if (kg >= 1000) {
     final double tonnes = kg / 1000;

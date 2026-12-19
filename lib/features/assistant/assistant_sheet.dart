@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/navigator_keys.dart';
 import '../../core/constants/app_colors.dart';
+import '../../l10n/l10n.dart';
+import '../../widgets/trip_handoff.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import 'assistant_actions.dart';
@@ -28,9 +30,10 @@ Future<void> showAssistantSheet(GoRouter router) async {
 }
 
 class AssistantSheet extends ConsumerStatefulWidget {
-  const AssistantSheet({required this.router, super.key});
+  const AssistantSheet({required this.router, this.voice, super.key});
 
   final GoRouter router;
+  final AssistantVoice? voice;
 
   @override
   ConsumerState<AssistantSheet> createState() => _AssistantSheetState();
@@ -38,10 +41,11 @@ class AssistantSheet extends ConsumerStatefulWidget {
 
 class _AssistantSheetState extends ConsumerState<AssistantSheet> {
   final TextEditingController _input = TextEditingController();
-  final AssistantVoice _voice = AssistantVoice();
+  late final AssistantVoice _voice = widget.voice ?? AssistantVoice();
   ScrollController? _list;
   bool _listening = false;
   String? _voiceHint;
+  bool _canRetry = false;
 
   @override
   void initState() {
@@ -52,6 +56,7 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
 
   @override
   void dispose() {
+    _micTimer?.cancel();
     _input.dispose();
     unawaited(_voice.dispose());
     super.dispose();
@@ -76,8 +81,15 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
   Future<void> _submit(String text) async {
     final String message = text.trim();
     if (message.isEmpty) return;
+    if (_listening) {
+      _endAttempt();
+      unawaited(_voice.cancel());
+    }
     _input.clear();
-    setState(() => _voiceHint = null);
+    setState(() {
+      _voiceHint = null;
+      _canRetry = false;
+    });
     _scrollToEnd();
     final AssistantController controller = ref.read(assistantControllerProvider.notifier);
     final AssistantState current = ref.read(assistantControllerProvider);
@@ -116,63 +128,130 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
     return selected;
   }
 
+  int _attempt = 0;
+  Timer? _micTimer;
+  bool _capturing = false;
+
+  void _endAttempt([String? hint, bool canRetry = false]) {
+    ++_attempt;
+    _capturing = false;
+    _micTimer?.cancel();
+    setState(() {
+      _listening = false;
+      _voiceHint = hint;
+      _canRetry = canRetry;
+    });
+  }
+
   Future<void> _toggleMic() async {
     if (_listening) {
-      await _voice.stopListening();
-      if (mounted) setState(() => _listening = false);
-      return;
-    }
-    final AssistantLanguage language =
-        AssistantLanguage.byCode(ref.read(assistantControllerProvider).language);
-    final bool ready = await _voice.init(onStatus: (String status) {
-      if ((status == 'done' || status == 'notListening') && mounted) {
-        setState(() => _listening = false);
+      if (_capturing) {
+        // Let the recognizer finish the last phrase when the user taps Stop.
+        _capturing = false;
+        final attempt = _attempt;
+        _micTimer?.cancel();
+        _micTimer = Timer(const Duration(seconds: 2), () {
+          if (mounted && attempt == _attempt) _endAttempt();
+        });
+        await _voice.stopListening();
+        return;
       }
-    });
-    if (!mounted) return;
-    if (!ready) {
-      setState(() => _voiceHint = 'Voice input is not available on this phone. Please type instead.');
-      return;
-    }
-    final String? speechLocale = await _voice.recognitionLocale(language.speechLocale);
-    if (!mounted) return;
-    if (speechLocale == null) {
-      setState(() => _voiceHint =
-          '${language.label} voice is not installed on this phone. Pick another language or type.');
+      _endAttempt();
+      await _voice.cancel();
       return;
     }
     setState(() {
       _listening = true;
       _voiceHint = null;
+      _canRetry = false;
     });
+    await _listen(retry: true);
+  }
+
+  Future<void> _listen({required bool retry}) async {
+    final attempt = ++_attempt;
+    bool active() => mounted && attempt == _attempt;
+    final l = context.l10n;
+    final language = AssistantLanguage.byCode(ref.read(assistantControllerProvider).language);
+    final draft = _input.text.trim();
+    bool heardWords = false;
+
+    void failed(String error) {
+      if (!active()) return;
+      _micTimer?.cancel();
+      final busy = const {'error_recognizer_busy', 'error_audio', 'error_audio_error', 'error_busy'}.contains(error);
+      if (retry && busy && !heardWords) {
+        _capturing = false;
+        final waiting = ++_attempt;
+        unawaited(_voice.cancel());
+        _micTimer = Timer(const Duration(milliseconds: 850), () {
+          if (mounted && waiting == _attempt) unawaited(_listen(retry: false));
+        });
+        return;
+      }
+      final hint = switch (error) {
+        'error_permission' || 'permission' => l.micPermission,
+        'error_network' || 'error_network_timeout' || 'error_server' ||
+        'error_server_disconnected' || 'error_language_unavailable' ||
+        'error_language_not_supported' => l.speechUnavailable,
+        _ => l.micUnavailable,
+      };
+      _endAttempt(hint, true);
+      unawaited(_voice.cancel());
+    }
+
+    final ready = await _voice.init(
+      onError: failed,
+      onStatus: (status) {
+        if (!active() || (status != 'done' && status != 'notListening')) return;
+        // Android may deliver its final transcript after notListening.
+        _micTimer?.cancel();
+        _micTimer = Timer(const Duration(milliseconds: 1500), () => failed('no_result'));
+      },
+    );
+    if (!active()) return;
+    if (!ready) return failed('permission');
+    final locale = await _voice.recognitionLocale(language.speechLocale);
+    if (!active()) return;
+    if (locale == null) {
+      _endAttempt(l.speechUnavailable, true);
+      return;
+    }
+    _micTimer = Timer(const Duration(seconds: 32), () => failed('timeout'));
     try {
+      _capturing = true;
       await _voice.listen(
-        speechLocale: speechLocale,
-        onResult: (String text, bool isFinal, double confidence) {
-          if (!mounted) return;
-          _input.text = text;
-          _input.selection = TextSelection.collapsed(offset: text.length);
+        speechLocale: locale,
+        onResult: (text, isFinal, confidence) {
+          if (!active() || text.trim().isEmpty) return;
+          heardWords = true;
+          final transcript = draft.isEmpty ? text : '$draft $text';
+          _input.value = TextEditingValue(text: transcript, selection: TextSelection.collapsed(offset: transcript.length));
           if (!isFinal) return;
-          setState(() => _listening = false);
-          // Low-confidence transcripts are left in the box for the user to check.
-          if (confidence > 0 && confidence < 0.6) {
-            setState(() => _voiceHint = 'I may have misheard. Please check the text, then tap send.');
+          if (draft.isNotEmpty || (confidence > 0 && confidence < 0.6)) {
+            _endAttempt('Please check the text, then tap send.');
           } else {
+            _endAttempt();
             unawaited(_submit(text));
           }
         },
       );
     } on Object {
-      if (mounted) {
-        setState(() {
-          _listening = false;
-          _voiceHint = 'Could not start the microphone. Please type instead.';
-        });
-      }
+      failed('error_audio');
     }
   }
 
   Future<void> _confirm(ChatMessage message) async {
+    final pending = message.pending;
+    if (pending?.kind == 'trip_progress') {
+      // TripTask summaries are generated by the API, not by the LLM.
+      final match = RegExp(r'^(Start|Complete) trip (\S+) for ').firstMatch(pending!.summary);
+      if (match == null) {
+        setState(() => _voiceHint = 'Open the trip details to verify the OTP.');
+        return;
+      }
+      if (!await confirmDemoCode(context, match[2]!, delivery: match[1] == 'Complete') || !mounted) return;
+    }
     final ConfirmResult? result =
         await ref.read(assistantControllerProvider.notifier).confirm(message.id);
     if (!mounted || result == null) return;
@@ -261,10 +340,11 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
                 if (_voiceHint != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                    child: Text(
-                      _voiceHint!,
-                      style: text.bodySmall?.copyWith(color: AppColors.warning),
-                    ),
+                    child: Row(children: [
+                      Expanded(child: Text(_voiceHint!, style: text.bodySmall?.copyWith(color: AppColors.warning))),
+                      if (_canRetry)
+                        TextButton(onPressed: state.busy ? null : _toggleMic, child: Text(context.l10n.retry)),
+                    ]),
                   ),
                 _InputBar(
                   controller: _input,
@@ -589,6 +669,7 @@ class _InputBar extends StatelessWidget {
             child: TextField(
               controller: controller,
               enabled: !busy,
+              readOnly: listening,
               minLines: 1,
               maxLines: 4,
               maxLength: 1000,

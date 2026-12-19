@@ -9,19 +9,23 @@ import 'package:speech_to_text/speech_to_text.dart';
 class AssistantVoice {
   final SpeechToText _stt = SpeechToText();
   final FlutterTts _tts = FlutterTts();
-  bool _sttReady = false;
-
   bool get isListening => _stt.isListening;
 
   /// Returns false when the phone has no recogniser or permission is denied.
-  Future<bool> init({void Function(String status)? onStatus}) async {
-    if (_sttReady) return true;
+  Future<bool> init({
+    required void Function(String status) onStatus,
+    required void Function(String error) onError,
+  }) async {
     try {
-      _sttReady = await _stt.initialize(onStatus: onStatus, onError: (Object _) {});
+      // SpeechToText is a singleton. initialize ignores new callbacks after the
+      // first sheet closes, so bind each attempt to its current listener.
+      final ready = await _stt.initialize();
+      _stt.statusListener = onStatus;
+      _stt.errorListener = (e) => onError(e.errorMsg);
+      return ready;
     } on Object {
-      _sttReady = false;
+      return false;
     }
-    return _sttReady;
   }
 
   /// Prefer the selected dialect, then a recognizer for the same language.
@@ -35,9 +39,11 @@ class AssistantVoice {
       }
       final String base = wanted.split('_').first;
       for (final LocaleName locale in locales) {
-        if (norm(locale.localeId).split('_').first == base) return locale.localeId;
+        if (norm(locale.localeId).split('_').first == base) {
+          return locale.localeId;
+        }
       }
-      return null;
+      return locales.isEmpty ? speechLocale : null;
     } on Object {
       return speechLocale; // unknown: let the recogniser try
     }
@@ -45,7 +51,8 @@ class AssistantVoice {
 
   Future<void> listen({
     required String speechLocale,
-    required void Function(String text, bool isFinal, double confidence) onResult,
+    required void Function(String text, bool isFinal, double confidence)
+    onResult,
   }) async {
     await stopSpeaking();
     await _stt.listen(
@@ -84,12 +91,18 @@ class AssistantVoice {
     }
   }
 
-  Future<void> dispose() async {
+  Future<void> cancel() async {
+    _stt.statusListener = null;
+    _stt.errorListener = null;
     try {
       await _stt.cancel();
     } on Object {
       // ignore
     }
+  }
+
+  Future<void> dispose() async {
+    await cancel();
     await stopSpeaking();
   }
 }

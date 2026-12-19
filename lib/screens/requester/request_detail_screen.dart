@@ -16,6 +16,8 @@ import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
 import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
+import '../../widgets/freight_share.dart';
+import '../../widgets/trip_handoff.dart';
 import '../../widgets/pickers.dart';
 import '../../widgets/route_map.dart';
 import '../../widgets/timeline.dart';
@@ -142,6 +144,7 @@ class RequestDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: <Widget>[
+          ShipmentCode(shipment),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -204,9 +207,7 @@ class RequestDetailScreen extends ConsumerWidget {
                   background: AppColors.successLight,
                 ),
               SoftChip(
-                label: l10n.reqDetail_weightKg(
-                  '${shipment.quantityKg.round()}',
-                ),
+                label: l10n.reqDetail_weightKg(exactKg(shipment.quantityKg)),
                 icon: Icons.scale_outlined,
                 dense: true,
                 foreground: AppColors.textSecondary,
@@ -231,6 +232,8 @@ class RequestDetailScreen extends ConsumerWidget {
               child: InfoBanner(
                 title: l10n.reqDetail_delivered,
                 message: l10n.reqDetail_deliveredBannerMessage,
+                actionLabel: l10n.reqDetail_viewReceipt,
+                onAction: () => showDeliveryReceipt(context, shipment),
                 tone: BannerTone.success,
                 icon: Icons.check_circle_outline_rounded,
               ),
@@ -285,9 +288,7 @@ class RequestDetailScreen extends ConsumerWidget {
                 ),
                 DetailRow(
                   label: l10n.reqDetail_weight,
-                  value: l10n.reqDetail_weightKg(
-                    '${shipment.quantityKg.round()}',
-                  ),
+                  value: l10n.reqDetail_weightKg(exactKg(shipment.quantityKg)),
                   icon: Icons.scale_outlined,
                 ),
                 if (shipment.urgency != null)
@@ -643,13 +644,7 @@ class _Actions extends StatelessWidget {
     if (shipment.statusEnum == ShipmentStatus.delivered) {
       actions.add(
         FilledButton.icon(
-          onPressed: () => showInfoDialog(
-            context,
-            title: l10n.reqDetail_proofOfDeliveryTitle,
-            message: l10n.reqDetail_proofOfDeliveryMessage(shipment.id),
-            icon: Icons.receipt_long_outlined,
-            buttonLabel: l10n.close,
-          ),
+          onPressed: () => showDeliveryReceipt(context, shipment),
           icon: const Icon(Icons.receipt_long_outlined, size: 17),
           label: Text(l10n.reqDetail_viewReceipt),
         ),
@@ -664,22 +659,24 @@ class _Actions extends StatelessWidget {
         ),
       );
     }
-    actions.add(
-      OutlinedButton.icon(
-        onPressed: () => shareOnWhatsApp(
-          context,
-          message: l10n.phone_whatsappLoadMessage(
-            shipment.id,
-            shipment.goodsType,
-            shipment.quantityKg.round(),
-            shipment.pickupLocation,
-            shipment.destination,
+    if (shipment.statusEnum != ShipmentStatus.delivered) {
+      actions.add(
+        OutlinedButton.icon(
+          onPressed: () => shareOnWhatsApp(
+            context,
+            message: l10n.phone_whatsappLoadMessage(
+              shipment.id,
+              shipment.goodsType,
+              shipment.quantityKg.round(),
+              shipment.pickupLocation,
+              shipment.destination,
+            ),
           ),
+          icon: const Icon(Icons.share_outlined, size: 18),
+          label: Text(l10n.phone_shareWhatsApp),
         ),
-        icon: const Icon(Icons.share_outlined, size: 18),
-        label: Text(l10n.phone_shareWhatsApp),
-      ),
-    );
+      );
+    }
     if (canCancel) {
       actions.add(
         OutlinedButton.icon(

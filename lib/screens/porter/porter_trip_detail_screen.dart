@@ -13,6 +13,9 @@ import '../../l10n/l10n.dart';
 import '../../models/app_location.dart';
 import '../../models/trip_model.dart';
 import '../../providers/freight_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../widgets/freight_share.dart';
+import '../../widgets/trip_handoff.dart';
 import '../../providers/porter_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/pickers.dart';
@@ -126,6 +129,8 @@ class PorterTripDetailScreen extends ConsumerWidget {
     }
     final TextTheme text = Theme.of(context).textTheme;
     final bool active = trip.status.isActive;
+    final record = ref.watch(freightProvider).valueOrNull?.tripById(tripId);
+    final driver = ref.watch(authControllerProvider).valueOrNull;
     final List<AppLocation> route = _route(trip);
     final AsyncValue<TripProposalDetail> cargoDetail = ref.watch(
       _tripProposalDetailProvider(tripId),
@@ -257,6 +262,16 @@ class PorterTripDetailScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 13),
+                if (record != null && (record.status == 'accepted' || record.status == 'in_transit')) ...[
+                  TripProgressButton(record),
+                  if (driver != null)
+                    OutlinedButton.icon(
+                      onPressed: () => showDriverShare(context, trip, driver),
+                      icon: const Icon(Icons.contact_phone_outlined),
+                      label: Text(l10n.driverShare),
+                    ),
+                  const SizedBox(height: 8),
+                ],
                 RouteMap(
                   route: route,
                   markers: markers,

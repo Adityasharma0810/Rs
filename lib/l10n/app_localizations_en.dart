@@ -10,6 +10,65 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get speechUnavailable =>
+      'Speech recognition is unavailable. Check your connection or language pack, switch languages or type below.';
+
+  @override
+  String get handoffStart => 'Start trip';
+
+  @override
+  String get handoffFinish => 'Complete trip';
+
+  @override
+  String get pickupCode => 'Pickup OTP';
+
+  @override
+  String get deliveryCode => 'Final delivery OTP';
+
+  @override
+  String get demoCode => 'Demo only · No SMS sent';
+
+  @override
+  String get codeInvalid => 'Enter the four digits shown above.';
+
+  @override
+  String get tripAllLoads => 'This updates every shipment on the trip.';
+
+  @override
+  String get driverShare => 'Share driver details';
+
+  @override
+  String get driverNameLabel => 'Driver';
+
+  @override
+  String get driverContact => 'Driver phone';
+
+  @override
+  String get driverVehicle => 'Vehicle';
+
+  @override
+  String get senderNumber => 'Sender phone (optional)';
+
+  @override
+  String get senderHint =>
+      'Leave blank to pick a contact. Check the recipient before sending.';
+
+  @override
+  String get shareSmsError =>
+      'Could not open Messages. Copy the details instead.';
+
+  @override
+  String get copyDetails => 'Copy details';
+
+  @override
+  String get micUnavailable =>
+      'No audio received. If another app is using the mic, release it or share your screen without mic audio. Retry or type below.';
+
+  @override
+  String get micPermission =>
+      'Check microphone permission and speech recognition, then retry or type.';
+
+  @override
   String get appName => 'RaahSetu';
 
   @override

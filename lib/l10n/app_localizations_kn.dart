@@ -10,6 +10,64 @@ class AppLocalizationsKn extends AppLocalizations {
   AppLocalizationsKn([String locale = 'kn']) : super(locale);
 
   @override
+  String get speechUnavailable =>
+      'ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಅಥವಾ ಭಾಷಾ ಪ್ಯಾಕ್ ಪರಿಶೀಲಿಸಿ, ಭಾಷೆ ಬದಲಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಬರೆಯಿರಿ.';
+
+  @override
+  String get handoffStart => 'ಪ್ರಯಾಣ ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get handoffFinish => 'ಪ್ರಯಾಣ ಮುಗಿಸಿ';
+
+  @override
+  String get pickupCode => 'ಪಿಕಪ್ ಒಟಿಪಿ';
+
+  @override
+  String get deliveryCode => 'ವಿತರಣೆಯ ಕೊನೆಯ ಒಟಿಪಿ';
+
+  @override
+  String get demoCode => 'ಡೆಮೊ ಮಾತ್ರ · SMS ಕಳುಹಿಸಿಲ್ಲ';
+
+  @override
+  String get codeInvalid => 'ಮೇಲಿನ ನಾಲ್ಕು ಅಂಕಿಗಳನ್ನು ನಮೂದಿಸಿ.';
+
+  @override
+  String get tripAllLoads => 'ಈ ಪ್ರಯಾಣದ ಎಲ್ಲಾ ಸರಕುಗಳ ಸ್ಥಿತಿ ಬದಲಾಗುತ್ತದೆ.';
+
+  @override
+  String get driverShare => 'ಚಾಲಕರ ವಿವರಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String get driverNameLabel => 'ಚಾಲಕ';
+
+  @override
+  String get driverContact => 'ಚಾಲಕರ ಫೋನ್';
+
+  @override
+  String get driverVehicle => 'ವಾಹನ';
+
+  @override
+  String get senderNumber => 'ಕಳುಹಿಸುವವರ ಫೋನ್ (ಐಚ್ಛಿಕ)';
+
+  @override
+  String get senderHint =>
+      'ಸಂಪರ್ಕ ಆಯ್ಕೆ ಮಾಡಲು ಖಾಲಿ ಬಿಡಿ. ಕಳುಹಿಸುವ ಮೊದಲು ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.';
+
+  @override
+  String get shareSmsError => 'ಸಂದೇಶಗಳ ಆ್ಯಪ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ವಿವರಗಳನ್ನು ನಕಲಿಸಿ.';
+
+  @override
+  String get copyDetails => 'ವಿವರ ನಕಲಿಸಿ';
+
+  @override
+  String get micUnavailable =>
+      'ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ. ಇತರ ಆ್ಯಪ್ ಅಥವಾ ಸ್ಕ್ರೀನ್ ಹಂಚಿಕೆಯ ಮೈಕ್ ಆಫ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಬರೆಯಿರಿ.';
+
+  @override
+  String get micPermission =>
+      'ಮೈಕ್ ಅನುಮತಿ ಮತ್ತು ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಬರೆಯಿರಿ.';
+
+  @override
   String get appName => 'RaahSetu';
 
   @override

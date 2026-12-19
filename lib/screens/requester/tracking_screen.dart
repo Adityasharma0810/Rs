@@ -13,6 +13,8 @@ import '../../providers/freight_provider.dart';
 import '../../providers/porter_provider.dart';
 import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
+import '../../widgets/freight_share.dart';
+import '../../widgets/trip_handoff.dart';
 import '../../widgets/pickers.dart';
 import '../../widgets/route_map.dart';
 import '../../widgets/timeline.dart';
@@ -101,6 +103,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: <Widget>[
+          ShipmentCode(shipment),
           Row(
             children: <Widget>[
               Expanded(
@@ -313,18 +316,24 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen> {
             children: <Widget>[
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => shareOnWhatsApp(
-                    context,
-                    message: l10n.phone_whatsappLoadMessage(
-                      shipment.id,
-                      shipment.goodsType,
-                      shipment.quantityKg.round(),
-                      shipment.pickupLocation,
-                      shipment.destination,
-                    ),
-                  ),
+                  onPressed: delivered
+                      ? () => showDeliveryReceipt(context, shipment)
+                      : () => shareOnWhatsApp(
+                          context,
+                          message: l10n.phone_whatsappLoadMessage(
+                            shipment.id,
+                            shipment.goodsType,
+                            shipment.quantityKg.round(),
+                            shipment.pickupLocation,
+                            shipment.destination,
+                          ),
+                        ),
                   icon: const Icon(Icons.share_outlined, size: 17),
-                  label: Text(l10n.phone_shareWhatsApp),
+                  label: Text(
+                    delivered
+                        ? l10n.reqDetail_viewReceipt
+                        : l10n.phone_shareWhatsApp,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),

@@ -10,6 +10,64 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get speechUnavailable =>
+      'वॉइस पहचान उपलब्ध नहीं है। इंटरनेट या भाषा पैक जाँचें, भाषा बदलें या नीचे लिखें।';
+
+  @override
+  String get handoffStart => 'यात्रा शुरू करें';
+
+  @override
+  String get handoffFinish => 'यात्रा पूरी करें';
+
+  @override
+  String get pickupCode => 'पिकअप ओटीपी';
+
+  @override
+  String get deliveryCode => 'अंतिम डिलीवरी ओटीपी';
+
+  @override
+  String get demoCode => 'सिर्फ़ डेमो · SMS नहीं भेजा गया';
+
+  @override
+  String get codeInvalid => 'ऊपर दिए चार अंक डालें।';
+
+  @override
+  String get tripAllLoads => 'इस यात्रा के सभी शिपमेंट अपडेट होंगे।';
+
+  @override
+  String get driverShare => 'ड्राइवर का विवरण साझा करें';
+
+  @override
+  String get driverNameLabel => 'ड्राइवर';
+
+  @override
+  String get driverContact => 'ड्राइवर का फ़ोन';
+
+  @override
+  String get driverVehicle => 'वाहन';
+
+  @override
+  String get senderNumber => 'भेजने वाले का फ़ोन (वैकल्पिक)';
+
+  @override
+  String get senderHint =>
+      'संपर्क चुनने के लिए खाली छोड़ें। भेजने से पहले नंबर जाँचें।';
+
+  @override
+  String get shareSmsError => 'मैसेज ऐप नहीं खुला। विवरण कॉपी करें।';
+
+  @override
+  String get copyDetails => 'विवरण कॉपी करें';
+
+  @override
+  String get micUnavailable =>
+      'आवाज़ नहीं मिली। दूसरे ऐप या स्क्रीन शेयरिंग का माइक बंद करके फिर कोशिश करें या नीचे लिखें।';
+
+  @override
+  String get micPermission =>
+      'माइक की अनुमति और वॉइस पहचान जाँचें, फिर कोशिश करें या लिखें।';
+
+  @override
   String get appName => 'RaahSetu';
 
   @override
