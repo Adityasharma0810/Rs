@@ -1,4 +1,5 @@
 name: Build Android APK
+run-name: ${{ github.ref_name == 'codex/trip-otp-sharing-voice' && 'RaahSetu - Experimental 1' || 'Build Android APK' }}
 
 on:
   workflow_dispatch:
@@ -25,6 +26,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      APK_NAME: ${{ github.ref_name == 'codex/trip-otp-sharing-voice' && 'RaahSetu-Experimental-1' || format('RaahSetu-Android-{0}', github.run_number) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -57,8 +60,12 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter build apk --release --no-pub --dart-define-from-file="$RUNNER_TEMP/env.json"
 
+      - name: Name experimental APK
+        if: github.ref_name == 'codex/trip-otp-sharing-voice'
+        run: mv build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/$APK_NAME.apk"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: RaahSetu-Android-${{ github.run_number }}
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: ${{ env.APK_NAME }}
+          path: build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
