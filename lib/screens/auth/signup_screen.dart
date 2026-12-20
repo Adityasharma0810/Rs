@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_logo.dart';
+import 'demo_mobile_otp.dart';
 import 'email_auth_feedback.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
@@ -18,6 +19,7 @@ class SignupScreen extends ConsumerStatefulWidget {
 class _SignupScreenState extends ConsumerState<SignupScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
+  final _mobileCtrl = TextEditingController();
   bool _loading = false;
   String? _error;
   String? _message;
@@ -26,29 +28,38 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   void dispose() {
     _emailCtrl.dispose();
     _passCtrl.dispose();
+    _mobileCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
+    if (_loading) return;
     final l10n = context.l10n;
     final email = _emailCtrl.text.trim();
     final password = _passCtrl.text;
+    final mobile = demoMobileDigits(_mobileCtrl.text);
     final validationError =
         validateEmail(email, l10n) ??
         (password.runes.length < 6 ? l10n.authPasswordTooShort : null);
-    if (validationError != null) {
+    if (validationError != null || mobile == null) {
       setState(() {
-        _error = validationError;
+        _error = validationError ?? l10n.authInvalidMobile;
         _message = null;
       });
       return;
     }
     FocusScope.of(context).unfocus();
     setState(() {
-      _loading = true;
       _error = null;
       _message = null;
     });
+    final matched = await confirmDemoMobileOtp(
+      context,
+      mobile: mobile,
+      action: l10n.signUp,
+    );
+    if (!mounted || !matched || _loading) return;
+    setState(() => _loading = true);
     try {
       final hasSession = await ref
           .read(authControllerProvider.notifier)
@@ -109,6 +120,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       border: const OutlineInputBorder(),
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  DemoMobileField(controller: _mobileCtrl),
                   if (_error != null) ...[
                     const SizedBox(height: 12),
                     Text(
@@ -134,7 +147,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(l10n.signUp),
+                        : Text(l10n.authGetOtp),
                   ),
                   const SizedBox(height: 16),
                   TextButton(

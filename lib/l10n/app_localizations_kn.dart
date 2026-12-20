@@ -10,6 +10,22 @@ class AppLocalizationsKn extends AppLocalizations {
   AppLocalizationsKn([String locale = 'kn']) : super(locale);
 
   @override
+  String get authMobile => 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ';
+
+  @override
+  String get authGetOtp => 'ಒಟಿಪಿ ಪಡೆಯಿರಿ';
+
+  @override
+  String get authEnterOtp => 'ಒಟಿಪಿ ನಮೂದಿಸಿ';
+
+  @override
+  String get authOtpMismatch => 'ಮೇಲೆ ತೋರಿಸಿದ ಆರು ಅಂಕಿಗಳನ್ನು ನಮೂದಿಸಿ.';
+
+  @override
+  String get authInvalidMobile =>
+      '6, 7, 8 ಅಥವಾ 9 ರಿಂದ ಪ್ರಾರಂಭವಾಗುವ 10 ಅಂಕಿಗಳ ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.';
+
+  @override
   String get speechUnavailable =>
       'ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಅಥವಾ ಭಾಷಾ ಪ್ಯಾಕ್ ಪರಿಶೀಲಿಸಿ, ಭಾಷೆ ಬದಲಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಬರೆಯಿರಿ.';
 

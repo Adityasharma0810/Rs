@@ -1,4 +1,9 @@
 {
+  "authMobile": "Mobile number",
+  "authGetOtp": "Get OTP",
+  "authEnterOtp": "Enter the OTP",
+  "authOtpMismatch": "Enter the six digits shown above.",
+  "authInvalidMobile": "Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9.",
   "speechUnavailable": "Speech recognition is unavailable. Check your connection or language pack, switch languages or type below.",
   "handoffStart": "Start trip",
   "handoffFinish": "Complete trip",

@@ -10,6 +10,22 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get authMobile => 'Mobile number';
+
+  @override
+  String get authGetOtp => 'Get OTP';
+
+  @override
+  String get authEnterOtp => 'Enter the OTP';
+
+  @override
+  String get authOtpMismatch => 'Enter the six digits shown above.';
+
+  @override
+  String get authInvalidMobile =>
+      'Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9.';
+
+  @override
   String get speechUnavailable =>
       'Speech recognition is unavailable. Check your connection or language pack, switch languages or type below.';
 

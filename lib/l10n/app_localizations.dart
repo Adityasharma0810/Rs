@@ -97,6 +97,36 @@ abstract class AppLocalizations {
     Locale('kn'),
   ];
 
+  /// No description provided for @authMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get authMobile;
+
+  /// No description provided for @authGetOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Get OTP'**
+  String get authGetOtp;
+
+  /// No description provided for @authEnterOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the OTP'**
+  String get authEnterOtp;
+
+  /// No description provided for @authOtpMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the six digits shown above.'**
+  String get authOtpMismatch;
+
+  /// No description provided for @authInvalidMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9.'**
+  String get authInvalidMobile;
+
   /// No description provided for @speechUnavailable.
   ///
   /// In en, this message translates to:

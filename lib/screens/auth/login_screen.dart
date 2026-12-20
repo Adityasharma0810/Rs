@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_logo.dart';
+import 'demo_mobile_otp.dart';
 import 'email_auth_feedback.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -18,6 +19,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
+  final _mobileCtrl = TextEditingController();
   bool _loading = false;
   String? _error;
 
@@ -25,27 +27,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void dispose() {
     _emailCtrl.dispose();
     _passCtrl.dispose();
+    _mobileCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
+    if (_loading) return;
     final l10n = context.l10n;
     final email = _emailCtrl.text.trim();
     final password = _passCtrl.text;
+    final mobile = demoMobileDigits(_mobileCtrl.text);
     final validationError =
         validateEmail(email, l10n) ??
         (password.isEmpty ? l10n.authPasswordRequired : null);
-    if (validationError != null) {
+    if (validationError != null || mobile == null) {
       setState(() {
-        _error = validationError;
+        _error = validationError ?? l10n.authInvalidMobile;
       });
       return;
     }
     FocusScope.of(context).unfocus();
     setState(() {
-      _loading = true;
       _error = null;
     });
+    final matched = await confirmDemoMobileOtp(
+      context,
+      mobile: mobile,
+      action: l10n.signInButton,
+    );
+    if (!mounted || !matched || _loading) return;
+    setState(() => _loading = true);
     try {
       await ref
           .read(authControllerProvider.notifier)
@@ -96,6 +107,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     obscureText: true,
                     decoration: InputDecoration(labelText: l10n.password),
                   ),
+                  const SizedBox(height: 16),
+                  DemoMobileField(controller: _mobileCtrl),
                   if (_error != null) ...[
                     const SizedBox(height: 12),
                     Text(
@@ -114,7 +127,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(l10n.signInButton),
+                        : Text(l10n.authGetOtp),
                   ),
                   const SizedBox(height: 16),
                   TextButton(

@@ -10,6 +10,22 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get authMobile => 'मोबाइल नंबर';
+
+  @override
+  String get authGetOtp => 'ओटीपी पाएं';
+
+  @override
+  String get authEnterOtp => 'ओटीपी डालें';
+
+  @override
+  String get authOtpMismatch => 'ऊपर दिखाए गए छह अंक डालें।';
+
+  @override
+  String get authInvalidMobile =>
+      '6, 7, 8 या 9 से शुरू होने वाला 10 अंकों का भारतीय मोबाइल नंबर डालें।';
+
+  @override
   String get speechUnavailable =>
       'वॉइस पहचान उपलब्ध नहीं है। इंटरनेट या भाषा पैक जाँचें, भाषा बदलें या नीचे लिखें।';
 
