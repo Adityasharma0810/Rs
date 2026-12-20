@@ -44,6 +44,7 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
   late final AssistantVoice _voice = widget.voice ?? AssistantVoice();
   ScrollController? _list;
   bool _listening = false;
+  bool _micReady = false;
   String? _voiceHint;
   bool _canRetry = false;
 
@@ -130,14 +131,15 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
 
   int _attempt = 0;
   Timer? _micTimer;
-  bool _capturing = false;
+  VoidCallback? _stopCapture;
 
   void _endAttempt([String? hint, bool canRetry = false]) {
     ++_attempt;
-    _capturing = false;
+    _stopCapture = null;
     _micTimer?.cancel();
     setState(() {
       _listening = false;
+      _micReady = false;
       _voiceHint = hint;
       _canRetry = canRetry;
     });
@@ -145,15 +147,9 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
 
   Future<void> _toggleMic() async {
     if (_listening) {
-      if (_capturing) {
-        // Let the recognizer finish the last phrase when the user taps Stop.
-        _capturing = false;
-        final attempt = _attempt;
-        _micTimer?.cancel();
-        _micTimer = Timer(const Duration(seconds: 2), () {
-          if (mounted && attempt == _attempt) _endAttempt();
-        });
-        await _voice.stopListening();
+      final stop = _stopCapture;
+      if (stop != null) {
+        stop();
         return;
       }
       _endAttempt();
@@ -174,14 +170,47 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
     final l = context.l10n;
     final language = AssistantLanguage.byCode(ref.read(assistantControllerProvider).language);
     final draft = _input.text.trim();
-    bool heardWords = false;
+    String words = '';
+
+    void finish({bool reliableFinal = false}) {
+      if (!active()) return;
+      if (words.isEmpty) {
+        _endAttempt(l.micUnavailable, true);
+        unawaited(_voice.cancel());
+        return;
+      }
+      // A draft can contain unsent private text. An uncertain "confirm"
+      // can approve a pending write. Keep both available for manual review.
+      final selected = AssistantLanguage.byCode(ref.read(assistantControllerProvider).language);
+      if (draft.isNotEmpty || (!reliableFinal && selected.isConfirmation(words))) {
+        _endAttempt('Please check the text, then tap send.');
+        return;
+      }
+      _endAttempt();
+      unawaited(_submit(words));
+    }
+
+    // Android can stop before returning the corrected final phrase, or
+    // return only partial results. Give the final one chance to replace them.
+    void awaitFinal({bool stop = false}) {
+      if (!active() || _stopCapture == null) return;
+      _stopCapture = null;
+      _micTimer?.cancel();
+      _micTimer = Timer(const Duration(milliseconds: 1500), () => finish());
+      if (stop) unawaited(_voice.stopListening());
+    }
 
     void failed(String error) {
       if (!active()) return;
+      if (words.isNotEmpty && (error == 'error_no_match' || error == 'error_speech_timeout')) {
+        awaitFinal();
+        return;
+      }
       _micTimer?.cancel();
       final busy = const {'error_recognizer_busy', 'error_audio', 'error_audio_error', 'error_busy'}.contains(error);
-      if (retry && busy && !heardWords) {
-        _capturing = false;
+      if (retry && busy && words.isEmpty) {
+        _stopCapture = null;
+        setState(() => _micReady = false);
         final waiting = ++_attempt;
         unawaited(_voice.cancel());
         _micTimer = Timer(const Duration(milliseconds: 850), () {
@@ -203,10 +232,11 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
     final ready = await _voice.init(
       onError: failed,
       onStatus: (status) {
-        if (!active() || (status != 'done' && status != 'notListening')) return;
-        // Android may deliver its final transcript after notListening.
-        _micTimer?.cancel();
-        _micTimer = Timer(const Duration(milliseconds: 1500), () => failed('no_result'));
+        if (!active()) return;
+        if (status == 'listening' && _stopCapture != null) {
+          setState(() => _micReady = true);
+        }
+        if (status == 'done' || status == 'notListening') awaitFinal();
       },
     );
     if (!active()) return;
@@ -219,20 +249,27 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
     }
     _micTimer = Timer(const Duration(seconds: 32), () => failed('timeout'));
     try {
-      _capturing = true;
+      _stopCapture = () => awaitFinal(stop: true);
       await _voice.listen(
         speechLocale: locale,
         onResult: (text, isFinal, confidence) {
-          if (!active() || text.trim().isEmpty) return;
-          heardWords = true;
-          final transcript = draft.isEmpty ? text : '$draft $text';
+          if (!active()) return;
+          final next = text.trim();
+          if (next.isEmpty) {
+            if (isFinal) awaitFinal();
+            return;
+          }
+          if (!isFinal && next == words) return;
+          words = next;
+          final transcript = draft.isEmpty ? words : '$draft $words';
           _input.value = TextEditingValue(text: transcript, selection: TextSelection.collapsed(offset: transcript.length));
-          if (!isFinal) return;
-          if (draft.isNotEmpty || (confidence > 0 && confidence < 0.6)) {
-            _endAttempt('Please check the text, then tap send.');
-          } else {
-            _endAttempt();
-            unawaited(_submit(text));
+          if (isFinal) {
+            finish(reliableFinal: confidence >= 0.6);
+          } else if (_stopCapture != null) {
+            // Some recognizers stop updating the phrase without reporting
+            // end-of-speech. Ask for a final only after the words settle.
+            _micTimer?.cancel();
+            _micTimer = Timer(const Duration(milliseconds: 2500), _stopCapture!);
           }
         },
       );
@@ -349,6 +386,7 @@ class _AssistantSheetState extends ConsumerState<AssistantSheet> {
                 _InputBar(
                   controller: _input,
                   listening: _listening,
+                  micReady: _micReady,
                   busy: state.busy,
                   onMic: _toggleMic,
                   onSend: () => _submit(_input.text),
@@ -648,6 +686,7 @@ class _InputBar extends StatelessWidget {
   const _InputBar({
     required this.controller,
     required this.listening,
+    required this.micReady,
     required this.busy,
     required this.onMic,
     required this.onSend,
@@ -655,6 +694,7 @@ class _InputBar extends StatelessWidget {
 
   final TextEditingController controller;
   final bool listening;
+  final bool micReady;
   final bool busy;
   final VoidCallback onMic;
   final VoidCallback onSend;
@@ -677,7 +717,9 @@ class _InputBar extends StatelessWidget {
               onSubmitted: (_) => onSend(),
               decoration: InputDecoration(
                 counterText: '',
-                hintText: listening ? 'Listening…' : 'Type or tap the mic…',
+                hintText: !listening
+                    ? 'Type or tap the mic…'
+                    : micReady ? 'Listening…' : context.l10n.loading,
                 isDense: true,
               ),
             ),

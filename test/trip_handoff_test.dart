@@ -32,6 +32,9 @@ class DraftLauncher extends UrlLauncherPlatform {
 
 class TestVoice implements AssistantVoice {
   int starts = 0;
+  int stops = 0;
+  String? finalOnStop = 'Final phrase';
+  late void Function(String) status;
   bool fail = true;
   String failure = 'error_busy';
   bool hold = false;
@@ -43,6 +46,7 @@ class TestVoice implements AssistantVoice {
     required void Function(String) onError,
   }) async {
     error = onError;
+    status = onStatus;
     return true;
   }
 
@@ -64,7 +68,11 @@ class TestVoice implements AssistantVoice {
   }
 
   @override
-  Future<void> stopListening() async => result('Final phrase', true, 0.95);
+  Future<void> stopListening() async {
+    stops++;
+    if (finalOnStop != null) result(finalOnStop!, true, 0.95);
+  }
+
   @override
   Future<void> cancel() async {}
   @override
@@ -98,6 +106,29 @@ class PendingTrip extends LocalAssistant {
     confirmed++;
     return null;
   }
+}
+
+Future<TestVoice> startSpeaking(
+  WidgetTester tester, {
+  LocalAssistant? assistant,
+}) async {
+  final voice = TestVoice()
+    ..hold = true
+    ..finalOnStop = null;
+  final router = GoRouter(
+    routes: [GoRoute(path: '/', builder: (_, _) => const SizedBox())],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    app(
+      AssistantSheet(router: router, voice: voice),
+      assistant: assistant,
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byTooltip('Speak'));
+  await tester.pumpAndSettle();
+  return voice;
 }
 
 Widget app(Widget child, {LocalAssistant? assistant}) => ProviderScope(
@@ -306,6 +337,113 @@ void main() {
       expect(find.text('Received Book flowers'), findsOneWidget);
     },
   );
+
+  testWidgets('listening hint waits until the recognizer starts', (t) async {
+    final voice = await startSpeaking(t);
+    expect(find.text('Listening…'), findsNothing);
+    voice.status('listening');
+    await t.pump();
+    expect(find.text('Listening…'), findsOneWidget);
+    voice.result('Show me my trips', true, 0.9);
+    await t.pumpAndSettle();
+    expect(find.text('Received Show me my trips'), findsOneWidget);
+    expect(find.byTooltip('Speak'), findsOneWidget);
+  });
+
+  testWidgets('silence sends the latest words once without a final', (t) async {
+    final voice = await startSpeaking(t);
+    voice.result('Show', false, 0);
+    await t.pump(const Duration(seconds: 2));
+    voice.result('Show me my trips', false, 0);
+    await t.pump(const Duration(seconds: 2));
+    expect(voice.stops, 0);
+    expect(find.textContaining('Received'), findsNothing);
+    await t.pump(const Duration(milliseconds: 600));
+    expect(voice.stops, 1);
+    await t.pump(const Duration(milliseconds: 1500));
+    voice.status('done');
+    voice.result('Late duplicate', true, 0.9);
+    await t.pumpAndSettle();
+    expect(find.text('Received Show me my trips'), findsOneWidget);
+    expect(find.textContaining('duplicate'), findsNothing);
+    expect(find.byTooltip('Speak'), findsOneWidget);
+  });
+
+  testWidgets(
+    'end of speech gives a late final priority even at low confidence',
+    (t) async {
+      final voice = await startSpeaking(t);
+      voice.result('Show me', false, 0);
+      voice.status('notListening');
+      voice.status('done');
+      await t.pump(const Duration(seconds: 1));
+      voice.result('Show me my trips', true, 0.35);
+      await t.pump(const Duration(seconds: 5));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Received'), findsOneWidget);
+      expect(find.text('Received Show me my trips'), findsOneWidget);
+      expect(voice.stops, 0);
+    },
+  );
+
+  for (final signal in [
+    'done',
+    'notListening',
+    'error_speech_timeout',
+    'error_no_match',
+  ]) {
+    testWidgets('$signal with partial speech sends once', (t) async {
+      final voice = await startSpeaking(t);
+      voice.result('मेरी यात्राएं दिखाओ', false, 0);
+      if (signal.startsWith('error')) {
+        voice.error(signal);
+      } else {
+        voice.status(signal);
+      }
+      await t.pump(const Duration(seconds: 2));
+      await t.pumpAndSettle();
+      expect(find.text('Received मेरी यात्राएं दिखाओ'), findsOneWidget);
+    });
+  }
+
+  testWidgets('silence alone and a dismissed sheet never send', (t) async {
+    final voice = await startSpeaking(t);
+    voice.result('  ', false, 0);
+    voice.status('done');
+    await t.pump(const Duration(seconds: 2));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Received'), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
+    await t.tap(find.byTooltip('Speak'));
+    await t.pump();
+    voice.result('Do not send', false, 0);
+    await t.pumpWidget(const SizedBox());
+    voice.result('Stale', true, 1);
+    await t.pump(const Duration(seconds: 6));
+    expect(voice.stops, 0);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('partial or uncertain confirm never approves a pending action', (
+    t,
+  ) async {
+    final controller = PendingTrip();
+    final voice = await startSpeaking(t, assistant: controller);
+    voice.result('confirm', false, 0);
+    voice.status('notListening');
+    await t.pump(const Duration(seconds: 2));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Please check'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    await t.enterText(find.byType(TextField), '');
+    await t.tap(find.byTooltip('Speak'));
+    await t.pump();
+    voice.result('confirm', true, 0.2);
+    await t.pumpAndSettle();
+    expect(find.textContaining('Please check'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(controller.confirmed, 0);
+  });
 
   testWidgets(
     'Stop finishes the phrase once and ignores a stale final callback',

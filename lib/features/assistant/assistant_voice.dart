@@ -2,10 +2,8 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
-/// Device speech-to-text / text-to-speech. Audio never leaves the phone for
-/// recognition (Android may use Google's service); only the text transcript is
-/// sent to the backend. Every call is guarded: a missing language pack or
-/// permission must never crash the chat.
+/// The device recognizer may use a network service. RaahSetu's backend
+/// receives only the transcript.
 class AssistantVoice {
   final SpeechToText _stt = SpeechToText();
   final FlutterTts _tts = FlutterTts();
@@ -60,8 +58,11 @@ class AssistantVoice {
           onResult(r.recognizedWords, r.finalResult, r.confidence),
       listenOptions: SpeechListenOptions(
         localeId: speechLocale,
+        listenMode: ListenMode.dictation,
         listenFor: const Duration(seconds: 30),
-        pauseFor: const Duration(seconds: 3),
+        // This timeout also runs before the first transcript arrives.
+        // Once words arrive the sheet uses a shorter end-of-speech timer.
+        pauseFor: const Duration(seconds: 8),
       ),
     );
   }
