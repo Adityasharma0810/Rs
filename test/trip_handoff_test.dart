@@ -125,7 +125,7 @@ void main() {
   });
 
   testWidgets(
-    'sender and driver codes agree, wrong OTP and cancel cannot advance',
+    'fixed demo codes stay hidden and cannot be swapped between stages',
     (t) async {
       await t.pumpWidget(
         app(
@@ -135,7 +135,6 @@ void main() {
               if (data == null) return const SizedBox.shrink();
               return Column(
                 children: [
-                  ShipmentCode(data.shipments.single),
                   TripProgressButton(data.trips.single),
                   Text(data.trips.single.status),
                 ],
@@ -145,16 +144,17 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final pickup = demoTripCode('trip-1', delivery: false);
-      final delivery = demoTripCode('trip-1', delivery: true);
-      expect(pickup, isNot(delivery));
+      const pickup = '2468';
+      const delivery = '1357';
       for (final end in [false, true]) {
         final label = end ? 'Complete trip' : 'Start trip';
         final code = end ? delivery : pickup;
-        expect(find.text(code), findsOneWidget);
+        expect(find.textContaining(code), findsNothing);
         await t.tap(find.text(label));
         await t.pumpAndSettle();
-        expect(find.text(code), findsNWidgets(2));
+        expect(find.textContaining(pickup), findsNothing);
+        expect(find.textContaining(delivery), findsNothing);
+        expect(t.widget<TextField>(find.byType(TextField)).obscureText, isTrue);
         await t.enterText(find.byType(TextFormField), end ? pickup : delivery);
         await t.tap(find.text(label).last);
         await t.pumpAndSettle();
@@ -346,10 +346,12 @@ void main() {
     await t.tap(find.text('Confirm'));
     await t.pumpAndSettle();
     expect(controller.confirmed, 0);
-    await t.enterText(
-      find.byType(TextFormField),
-      demoTripCode('trip-1', delivery: true),
-    );
+    expect(find.textContaining('1357'), findsNothing);
+    await t.enterText(find.byType(TextFormField), '2468');
+    await t.tap(find.text('Complete trip').last);
+    await t.pumpAndSettle();
+    expect(controller.confirmed, 0);
+    await t.enterText(find.byType(TextFormField), '1357');
     await t.tap(find.text('Complete trip').last);
     await t.pumpAndSettle();
     expect(controller.confirmed, 1);

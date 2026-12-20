@@ -5,7 +5,7 @@
   "pickupCode": "Pickup OTP",
   "deliveryCode": "Final delivery OTP",
   "demoCode": "Demo only · No SMS sent",
-  "codeInvalid": "Enter the four digits shown above.",
+  "codeInvalid": "Incorrect OTP. Enter the correct four digits.",
   "tripAllLoads": "This updates every shipment on the trip.",
   "driverShare": "Share driver details",
   "driverNameLabel": "Driver",

@@ -17,7 +17,6 @@ import '../../providers/porter_provider.dart';
 import '../../providers/requester_provider.dart';
 import '../../widgets/common.dart';
 import '../../widgets/freight_share.dart';
-import '../../widgets/trip_handoff.dart';
 import '../../widgets/pickers.dart';
 import '../../widgets/route_map.dart';
 import '../../widgets/timeline.dart';
@@ -144,7 +143,6 @@ class RequestDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: <Widget>[
-          ShipmentCode(shipment),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[

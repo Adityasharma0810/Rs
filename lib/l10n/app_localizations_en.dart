@@ -29,7 +29,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get demoCode => 'Demo only · No SMS sent';
 
   @override
-  String get codeInvalid => 'Enter the four digits shown above.';
+  String get codeInvalid => 'Incorrect OTP. Enter the correct four digits.';
 
   @override
   String get tripAllLoads => 'This updates every shipment on the trip.';

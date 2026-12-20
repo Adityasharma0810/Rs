@@ -29,7 +29,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get demoCode => 'ಡೆಮೊ ಮಾತ್ರ · SMS ಕಳುಹಿಸಿಲ್ಲ';
 
   @override
-  String get codeInvalid => 'ಮೇಲಿನ ನಾಲ್ಕು ಅಂಕಿಗಳನ್ನು ನಮೂದಿಸಿ.';
+  String get codeInvalid => 'ತಪ್ಪಾದ ಒಟಿಪಿ. ಸರಿಯಾದ ನಾಲ್ಕು ಅಂಕಿಗಳನ್ನು ನಮೂದಿಸಿ.';
 
   @override
   String get tripAllLoads => 'ಈ ಪ್ರಯಾಣದ ಎಲ್ಲಾ ಸರಕುಗಳ ಸ್ಥಿತಿ ಬದಲಾಗುತ್ತದೆ.';

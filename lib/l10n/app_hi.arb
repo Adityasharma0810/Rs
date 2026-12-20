@@ -5,7 +5,7 @@
   "pickupCode": "पिकअप ओटीपी",
   "deliveryCode": "अंतिम डिलीवरी ओटीपी",
   "demoCode": "सिर्फ़ डेमो · SMS नहीं भेजा गया",
-  "codeInvalid": "ऊपर दिए चार अंक डालें।",
+  "codeInvalid": "गलत ओटीपी। सही चार अंक डालें।",
   "tripAllLoads": "इस यात्रा के सभी शिपमेंट अपडेट होंगे।",
   "driverShare": "ड्राइवर का विवरण साझा करें",
   "driverNameLabel": "ड्राइवर",

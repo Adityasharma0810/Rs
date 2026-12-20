@@ -136,7 +136,7 @@ abstract class AppLocalizations {
   /// No description provided for @codeInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter the four digits shown above.'**
+  /// **'Incorrect OTP. Enter the correct four digits.'**
   String get codeInvalid;
 
   /// No description provided for @tripAllLoads.

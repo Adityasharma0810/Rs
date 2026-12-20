@@ -29,7 +29,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get demoCode => 'सिर्फ़ डेमो · SMS नहीं भेजा गया';
 
   @override
-  String get codeInvalid => 'ऊपर दिए चार अंक डालें।';
+  String get codeInvalid => 'गलत ओटीपी। सही चार अंक डालें।';
 
   @override
   String get tripAllLoads => 'इस यात्रा के सभी शिपमेंट अपडेट होंगे।';

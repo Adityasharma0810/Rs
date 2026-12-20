@@ -3,87 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/api/error_mapper.dart';
-import '../core/constants/app_colors.dart';
 import '../l10n/l10n.dart';
 import '../models/freight_state.dart';
 import '../providers/freight_provider.dart';
-import 'common.dart';
 import 'pickers.dart';
 
-/// Reproducible across the two demo devices. Never use as proof of identity.
-/// One transition covers every order on the trip, including pooled loads.
-String demoTripCode(String tripId, {required bool delivery}) {
-  final seed = tripId.codeUnits.fold<int>(
-    0,
-    (sum, unit) => (sum * 31 + unit) % 4500,
-  );
-  return ((delivery ? 5500 : 1000) + seed).toString();
-}
-
-class _CodeLabel extends StatelessWidget {
-  const _CodeLabel(this.id, this.delivery);
-  final String id;
-  final bool delivery;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(delivery ? l.deliveryCode : l.pickupCode),
-        Text(
-          demoTripCode(id, delivery: delivery),
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            color: AppColors.primary,
-            letterSpacing: 6,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        Text(l.demoCode, style: Theme.of(context).textTheme.bodySmall),
-      ],
-    );
-  }
-}
-
-class ShipmentCode extends ConsumerWidget {
-  const ShipmentCode(this.shipment, {super.key});
-  final ShipmentModel shipment;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final delivery = shipment.statusEnum == ShipmentStatus.in_transit;
-    if (!delivery && shipment.statusEnum != ShipmentStatus.booked) {
-      return const SizedBox.shrink();
-    }
-    final trip = ref
-        .watch(freightProvider)
-        .valueOrNull
-        ?.trips
-        .where(
-          (t) =>
-              t.status == (delivery ? 'in_transit' : 'accepted') &&
-              t.orders.any((o) => o['shipment_id'] == shipment.id),
-        )
-        .firstOrNull;
-    if (trip == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: AppCard(
-        color: AppColors.softGreen,
-        child: _CodeLabel(trip.id, delivery),
-      ),
-    );
-  }
-}
+// Fixed for demos only. This local check does not verify anyone's identity.
+const _pickupCode = '2468';
+const _deliveryCode = '1357';
 
 Future<bool> confirmDemoCode(
-  BuildContext context,
-  String tripId, {
+  BuildContext context, {
   required bool delivery,
 }) async {
   final l = context.l10n;
-  final code = demoTripCode(tripId, delivery: delivery);
+  final code = delivery ? _deliveryCode : _pickupCode;
   final form = GlobalKey<FormState>();
   return await showDialog<bool>(
         context: context,
@@ -100,11 +34,17 @@ Future<bool> confirmDemoCode(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _CodeLabel(tripId, delivery),
+                  Text(
+                    l.demoCode,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                   const SizedBox(height: 14),
                   TextFormField(
                     key: const ValueKey('trip-code'),
                     autofocus: true,
+                    obscureText: true,
+                    enableSuggestions: false,
+                    autocorrect: false,
                     textAlign: TextAlign.center,
                     keyboardType: TextInputType.number,
                     inputFormatters: [
@@ -112,7 +52,7 @@ Future<bool> confirmDemoCode(
                       LengthLimitingTextInputFormatter(4),
                     ],
                     decoration: InputDecoration(
-                      hintText: '••••',
+                      labelText: delivery ? l.deliveryCode : l.pickupCode,
                       errorMaxLines: 3,
                       border: const OutlineInputBorder(),
                     ),
@@ -159,8 +99,7 @@ class _TripProgressButtonState extends ConsumerState<TripProgressButton> {
     final delivery = trip.status == 'in_transit';
     setState(() => _busy = true);
     try {
-      if (!await confirmDemoCode(context, trip.id, delivery: delivery) ||
-          !mounted) {
+      if (!await confirmDemoCode(context, delivery: delivery) || !mounted) {
         return;
       }
       if (ref.read(freightProvider).valueOrNull?.tripById(trip.id)?.status !=
