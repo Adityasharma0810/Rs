@@ -157,12 +157,6 @@ abstract class AppLocalizations {
   /// **'Final delivery OTP'**
   String get deliveryCode;
 
-  /// No description provided for @demoCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo only · No SMS sent'**
-  String get demoCode;
-
   /// No description provided for @codeInvalid.
   ///
   /// In en, this message translates to:

@@ -42,9 +42,6 @@ class AppLocalizationsKn extends AppLocalizations {
   String get deliveryCode => 'ವಿತರಣೆಯ ಕೊನೆಯ ಒಟಿಪಿ';
 
   @override
-  String get demoCode => 'ಡೆಮೊ ಮಾತ್ರ · SMS ಕಳುಹಿಸಿಲ್ಲ';
-
-  @override
   String get codeInvalid => 'ತಪ್ಪಾದ ಒಟಿಪಿ. ಸರಿಯಾದ ನಾಲ್ಕು ಅಂಕಿಗಳನ್ನು ನಮೂದಿಸಿ.';
 
   @override

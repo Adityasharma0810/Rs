@@ -42,9 +42,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryCode => 'Final delivery OTP';
 
   @override
-  String get demoCode => 'Demo only · No SMS sent';
-
-  @override
   String get codeInvalid => 'Incorrect OTP. Enter the correct four digits.';
 
   @override

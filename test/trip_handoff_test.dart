@@ -185,6 +185,7 @@ void main() {
         await t.pumpAndSettle();
         expect(find.textContaining(pickup), findsNothing);
         expect(find.textContaining(delivery), findsNothing);
+        expect(find.textContaining('SMS'), findsNothing);
         expect(t.widget<TextField>(find.byType(TextField)).obscureText, isTrue);
         await t.enterText(find.byType(TextFormField), end ? pickup : delivery);
         await t.tap(find.text(label).last);

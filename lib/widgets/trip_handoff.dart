@@ -34,11 +34,6 @@ Future<bool> confirmDemoCode(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    l.demoCode,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 14),
                   TextFormField(
                     key: const ValueKey('trip-code'),
                     autofocus: true,

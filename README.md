@@ -1,19 +1,87 @@
-# RaahSetu
+# RaahSetu · Shared freight for senders and drivers
 
-RaahSetu is an Android-first freight app for farmers, businesses, and vehicle owners. Senders post shipments with pickup windows and delivery deadlines. Drivers register vehicles, find loads, plan shared trips, and update delivery progress from the same app.
+A grower has 100 kg of flowers to send to market. A driver heading that way has 100 kg of spare capacity. RaahSetu checks whether the flowers fit alongside the existing load and whether both deliveries can arrive on time. The grower can share the trip cost, and the driver can earn from space that would otherwise go unused.
+
+**Experimental 1** runs on Android and Flutter Web. The interface supports English, Hindi and Kannada. Voice Saathi lets people describe a shipment in their own words, review the details and follow the delivery without typing every field.
+
+[Five-minute walkthrough](docs/RaahSetu_5_Minute_Hackathon_Demo.md) · [Try the app](#try-the-app) · [Voice Saathi](#voice-saathi) · [Route optimization](#route-optimization) · [Local setup](#local-setup) · [Deployment](#deployment) · [Tests](#tests) · [Troubleshooting](#troubleshooting)
+
+## Try the app
 
 | Role | What you can do |
 | --- | --- |
-| **Sender** (Requester) | Create, edit, and cancel shipments, review bookings, and follow trip status. |
-| **Driver** (Porter) | Manage vehicles, browse and claim eligible loads, review optimized trip proposals, find return cargo, and start or complete trips. |
+| **Sender** | Post a shipment, set a pickup window and deadline, choose whether to share space, review the estimate, edit eligible requests, track progress and share a receipt. |
+| **Driver** | Register a vehicle, claim eligible loads, compare route proposals, check return cargo, share driver details and confirm pickup and delivery. |
 
-Flutter uses Riverpod for app state and Supabase Auth for sign-in. The FastAPI backend verifies Supabase tokens and stores profiles, vehicles, shipments, bookings, trips, and optimization results in PostgreSQL. The app interface supports English, Hindi, and Kannada.
+### Sign in or create an account
 
-[Local setup](#local-setup) · [Route optimization](#route-optimization) · [Saathi assistant](#saathi-assistant) · [Tests](#tests) · [Troubleshooting](#troubleshooting)
+1. Choose a language and select **I need to move goods** or **I drive a goods vehicle**.
+2. Enter your email, password and an Indian mobile number. Use ten digits or include the `+91` prefix.
+3. Tap **Get OTP**. Check the last four digits of the number, enter the six digits displayed on screen and select **Sign in** or **Sign up**.
+4. Confirm your email if prompted. Complete your profile the first time you sign in.
+
+The six-digit code is generated and checked on the device. Supabase authenticates the email and password. The mobile field is local to this step and does not establish phone ownership. Production phone verification would require a separate verification service.
+
+### Follow one shipment
+
+Use two test accounts to see both sides of the same booking. Start with a registered vehicle and compatible pickup and delivery windows.
+
+| Step | Screen | What to check |
+| --- | --- | --- |
+| 1. Post | Sender → **Post a Freight Request** | Enter the cargo, weight, locations and timing. Choose **Share truck space** for a pooled load. Review the estimate and send the request. |
+| 2. Match | Driver → **Plan a journey** → **Save route and find loads** | Check stop order, vehicle capacity and the cost assigned to each shipment. Accept a suitable proposal. |
+| 3. Plan the return | Driver → **Trips** → **Your return journey** | Look for compatible homeward cargo before starting the outbound trip. Availability depends on eligible shipments and the detour. |
+| 4. Coordinate | Driver → **Share driver details** | Review the name, contact and vehicle information. Select the recipient and send the draft from WhatsApp or Messages. |
+| 5. Hand over | Driver → **Start trip** → **Complete trip** | Enter the pickup code at collection and the separate delivery code at drop-off. Each transition affects all shipments attached to the trip. |
+| 6. Share | Sender → **Requests** → delivered request → **View receipt** | Check the goods, weight and route. Choose **Share on WhatsApp** or **Copy details**. |
+
+The four-digit trip codes are fixed for this build and masked during entry. These local checks are independent of account sign-in. The backend records the trip state. GPS movement and road incidents are simulated, earnings are illustrative, and a delivery receipt does not establish payment.
+
+## Voice Saathi
+
+Open **Ask Saathi**, select a language, allow microphone access and wait for **Listening…**. With an empty message field, try one of these requests.
+
+| Sender | Driver |
+| --- | --- |
+| “Help me send 100 kilos of flowers from Tumakuru to Hoskote tomorrow.” | “Show me my trips.” |
+| “Show me my requests.” | “Help me register a vehicle.” |
+
+Pause when you finish speaking. Saathi sends a completed transcript once. If the recognizer only supplies partial text, Saathi waits for a correction before using the last words it received. Silence alone sends nothing. A pre-existing typed draft or an uncertain spoken confirmation stays available for review.
+
+Use the speaker button to hear replies. Check names, weights and dates before confirming changes. **Undo** can reverse supported form edits. Availability of speech recognition and playback depends on the device, language support and connection.
+
+## Route optimization
+
+The [FastAPI optimization service](backend/app/optimization/service.py) uses [quantum-inspired simulated annealing](backend/app/optimization/simulated_annealing.py) on conventional CPUs. It explores alternative shipment groupings and stop sequences, checks capacity and time windows, and keeps each pickup ahead of its delivery. The driver reviews the proposed route before accepting it.
+
+The [default configuration](backend/app/optimization/configuration.py) explores four candidate plans with a ceiling of 20,000 iterations and a 30-second time limit. The [cost allocator](backend/app/optimization/cost_allocator.py) divides estimated trip cost by each shipment’s weight multiplied by the distance it travels on board. It reconciles rounding so the shares add up to the trip total.
+
+**What we measured.** Across three seeds in the [synthetic medium benchmark](backend/benchmarks/results/benchmark_results_20261206T182413Z.csv) with 25 shipments and five vehicles, the optimizer averaged 645 empty-return kilometres against 749 for the greedy baseline. That is about 14% fewer empty-return kilometres. Total route distance was higher and results varied across runs. These figures measure one simulation, and real-world cost savings still need field testing.
+
+| API operation | Result |
+| --- | --- |
+| `POST /api/optimization/preview` | Evaluate selected shipments and vehicles without saving proposals. |
+| `POST /api/optimization/runs` | Create proposals for review. |
+| `GET /api/optimization/proposals/{trip_id}` | Inspect stops and estimated cost allocations. |
+| `POST /api/optimization/reoptimize` | Reconsider affected plans. |
+
+See the [Flutter integration guide](backend/docs/optimization/PHASE11_FLUTTER_INTEGRATION.md) for request and response details.
+
+## Architecture
+
+| Component | Responsibility |
+| --- | --- |
+| Flutter, Riverpod and GoRouter | Android and web screens, role-specific navigation, form state, speech input and playback. |
+| Supabase Auth | Email and password authentication and user sessions. |
+| FastAPI and SQLAlchemy | Validate tokens, enforce account permissions, manage freight operations and run the optimizer. |
+| PostgreSQL | Store profiles, vehicles, shipments, bookings, trips, proposals and assistant records. |
+| Lyzr agents and SuperFlow | Interpret sender and driver requests and prepare supported actions for confirmation. |
+
+The device speech service may process audio online. The Flutter client sends the transcript to the assistant API. FastAPI validates the proposed action against the signed-in user’s role. The native app calls the configured backend origin, while the Vercel web build uses same-origin `/api/*` routes.
 
 ## Local setup
 
-You’ll need Flutter with Dart **3.14 or later in the 3.x series**, JDK **17**, the Android SDK and platform tools, and an Android emulator or a phone with USB debugging enabled. The backend setup below uses Python **3.12** and a Supabase project with a reachable PostgreSQL database. Check your Android tooling with the commands below.
+The Android workflow uses **Flutter 3.50.2** and **JDK 17**. The project requires Dart **3.14 or later in the 3.x series**. Install the Android SDK and platform tools and connect an emulator or USB debugging device. The backend setup below uses Python **3.12** and a Supabase project with a reachable PostgreSQL database.
 
 ~~~bash
 flutter doctor -v
@@ -22,7 +90,7 @@ flutter doctor --android-licenses
 
 ### 1. Configure the backend
 
-From the repository root, create a virtual environment and install the Python dependencies. Copy the example environment file on first setup. Reuse your existing `.env` on subsequent runs.
+From the repository root, create a virtual environment and install the dependencies in [backend/requirements.txt](backend/requirements.txt). The root `requirements.txt` documents Flutter tooling. Keep your existing `.env` on subsequent runs.
 
 **Windows PowerShell**
 
@@ -30,16 +98,16 @@ From the repository root, create a virtual environment and install the Python de
 Set-Location backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ~~~
 
 **macOS or Linux**
 
 ~~~bash
 cd backend
-python3 -m venv .venv
+python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-cp .env.example .env
+test -f .env || cp .env.example .env
 ~~~
 
 Set the following values in `backend/.env`.
@@ -109,21 +177,9 @@ flutter run --dart-define-from-file=env.json
 
 The debug APK is written to `build/app/outputs/flutter-apk/app-debug.apk`. Install it on the connected device with `adb install -r build/app/outputs/flutter-apk/app-debug.apk`.
 
-## Route optimization
+## Configure Saathi
 
-The driver’s **Route Optimizer** runs a quantum-inspired simulated annealing engine in the backend. It groups compatible pending shipments onto available vehicles, applies capacity and time-window constraints, and schedules each pickup before its delivery. It can also reoptimize affected proposals and find return cargo for eligible trips.
-
-Running the optimizer creates trip proposals for the driver to review and accept or reject. Each proposal includes the vehicle, load, stop sequence, and estimated cost. The engine allocates estimated trip cost in proportion to each shipment’s weight multiplied by the distance it rides on the trip. The rounded allocations add up to the trip total.
-
-- `POST /api/optimization/preview` evaluates selected shipment and vehicle IDs without saving proposals.
-- `POST /api/optimization/runs` runs the optimizer and stores proposals. You can supply shipment and vehicle IDs to limit the run.
-- `GET /api/optimization/proposals/{trip_id}` returns the stop sequence and estimated cost allocations.
-
-See the [Flutter integration guide](backend/docs/optimization/PHASE11_FLUTTER_INTEGRATION.md) and the [cost allocator](backend/app/optimization/cost_allocator.py) for details.
-
-## Saathi assistant
-
-Saathi accepts typed and spoken requests from signed-in users. It can answer questions about accessible records, open relevant screens, and fill supported shipment form fields. Android speech recognition and text-to-speech use the selected language and the device’s installed language support.
+The assistant is optional. Enable it on the backend when the Lyzr workspace is ready. The sender and driver feature flags are `ASSISTANT_REQUESTER_ENABLED` and `ASSISTANT_PORTER_ENABLED`.
 
 The `voice-tool-call` SuperFlow routes requests by account role.
 
@@ -150,9 +206,31 @@ Run `manage_db.py` against the Supabase database used by the workflow, then rest
 
 See the [Saathi setup guide](docs/lyzr/README.md) for the workflow, callbacks, and direct-agent configuration.
 
-## Demo features
+## Deployment
 
-Live GPS movement and road deviations are simulated. The app’s standalone price and earnings screens show illustrative estimates. Calls, SMS, payments, and receipts are demo interactions. Notification read state is stored on the device.
+### Android
+
+Build from the repository root with a device-reachable HTTPS origin in `env.json`.
+
+~~~bash
+flutter pub get --enforce-lockfile
+flutter build apk --release --no-pub --dart-define-from-file=env.json
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+~~~
+
+The [GitHub Actions workflow](.github/workflows/android.yml) reads three repository variables, `API_BASE_URL`, `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Supply the HTTPS origin without an `/api` suffix. To build this branch, open **Actions → Build Android APK → Run workflow**, choose `codex/trip-otp-sharing-voice` and download **RaahSetu-Experimental-1** from the completed run. Automatic push builds are configured for selected paths on `main`.
+
+The [Android build](android/app/build.gradle.kts) currently uses the debug signing key for release builds. To update an installed copy in place, sign with the same key. Configure a stable release key before wider distribution.
+
+### FastAPI on Render
+
+Create a **Web Service** with `backend` as the root directory. Use `pip install -r requirements.txt` to build and `uvicorn app.main:app --host 0.0.0.0 --port $PORT` to start. Configure the backend environment, initialize the database once and check `/health` and `/health/db` before building the Android client.
+
+### Flutter Web and FastAPI on Vercel
+
+Import the repository root `./` as a **Services** project. The [project configuration](vercel.json) sends `/api/*` to FastAPI in `backend/` and all other requests to the Flutter web app. The [web build script](scripts/build-web.sh) uses `SUPABASE_URL` and `SUPABASE_ANON_KEY` and writes `build/web`. Configure the backend variables in the deployment environment and redeploy after changes.
+
+The browser calls the public API directly, so the project uses zero service bindings. The rewrites leave `/health`, `/health/db`, `/docs` and `/internal/agent/tools/*` outside public backend routing. Check the callback path in the [Saathi setup guide](docs/lyzr/README.md) before enabling tools.
 
 ## Project layout
 
@@ -177,12 +255,24 @@ flutter test
 
 Golden-image comparison is opt-in with `flutter test --dart-define=GOLDEN_COMPARE=true`.
 
+For a quick check of the hackathon flow, run the following tests.
+
+~~~bash
+flutter test test/demo_mobile_otp_test.dart test/trip_handoff_test.dart test/post_request_flow_test.dart
+~~~
+
+These cover account code validation, masked pickup and delivery codes, sharing drafts, speech completion and form edits. For a device rehearsal, run `flutter run -t test/fixtures/handoff_demo.dart`. This test entry point keeps trip data in memory and echoes the recognized message. Use the normal `lib/main.dart` entry point for a connected build.
+
 From `backend/`, run `.\.venv\Scripts\python.exe -m pytest -q` on Windows or `.venv/bin/python -m pytest -q` on macOS or Linux. The backend route tests mock database sessions. A syntactically valid `DATABASE_URL` is required at import time.
 
 ## Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
+| **Get OTP** does not open | Check the email, password and mobile number. Use a ten-digit Indian number beginning with 6, 7, 8 or 9. Enter the code from the current dialog. |
+| Saathi cannot hear the emulator | In the emulator, open **Extended controls → Microphone → Enable Host Microphone Access**. Allow microphone use in the host OS and Android app permissions. Wait for **Listening…** before speaking. |
+| A spoken message stays in the input field | Check for an existing draft or an uncertain confirmation. Review it and tap **Send**. If another app occupies the microphone, stop its audio capture and retry. |
+| Android rejects an APK update | Compare signing certificates. GitHub runners and local builds can use different debug keys. Use an update signed with the original key. |
 | The app reports **Connection refused** | Open `/health` on the host, check the device’s `API_BASE_URL`, and verify ADB forwarding with `adb reverse --list` if the app uses `localhost`. |
 | `/health/db` returns 503 | Check the connection string, credentials, and network access to the configured PostgreSQL endpoint. |
 | Sign-in works but the app reports **No profile created** | Complete sender or driver onboarding. If saving the profile fails, check the backend and database health and inspect the response to `POST /api/profiles`. |

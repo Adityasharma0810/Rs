@@ -23,8 +23,6 @@ class DemoMobileField extends StatelessWidget {
     decoration: InputDecoration(
       labelText: context.l10n.authMobile,
       hintText: context.l10n.sharedUi_phoneHint,
-      helperText: context.l10n.demoCode,
-      helperMaxLines: 2,
     ),
   );
 }
@@ -70,7 +68,6 @@ Future<bool> confirmDemoMobileOtp(
                           ),
                     ),
                   ),
-                  Text(l.demoCode, textAlign: TextAlign.center),
                   const SizedBox(height: 16),
                   TextFormField(
                     key: const ValueKey('auth-otp'),

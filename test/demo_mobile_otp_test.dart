@@ -114,6 +114,7 @@ void main() {
       '$screen requires valid phone and correct code for this attempt',
       (tester) async {
         final auth = await _launch(tester, screen);
+        expect(find.textContaining('SMS'), findsNothing);
         for (final value in ['', '1111122222']) {
           await tester.enterText(mobile, value);
           await tapButton(tester, 'Get OTP');
@@ -123,6 +124,7 @@ void main() {
         await tester.enterText(mobile, '+91 98765 43210');
         await tapButton(tester, 'Get OTP');
         expect(find.textContaining('•••••• 3210'), findsOneWidget);
+        expect(find.textContaining('SMS'), findsNothing);
         await tester.enterText(otp, '000000');
         await tapButton(tester, action);
         expect(find.text('Enter the six digits shown above.'), findsOneWidget);
@@ -173,10 +175,12 @@ void main() {
       tester.view.physicalSize = const Size(360, 720);
       addTearDown(tester.view.reset);
       await _launch(tester, 'login', lang: language);
+      expect(find.textContaining('SMS'), findsNothing);
       final l = lookupAppLocalizations(Locale(language));
       await tester.enterText(mobile, '9876543210');
       await tapButton(tester, l.authGetOtp);
       expect(shown, findsOneWidget);
+      expect(find.textContaining('SMS'), findsNothing);
       await tester.enterText(otp, tester.widget<Text>(shown).data!);
       await tapButton(tester, l.signInButton);
       expect(find.text('Continue to app'), findsOneWidget);

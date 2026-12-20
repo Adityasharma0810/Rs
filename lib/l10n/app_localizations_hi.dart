@@ -42,9 +42,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get deliveryCode => 'अंतिम डिलीवरी ओटीपी';
 
   @override
-  String get demoCode => 'सिर्फ़ डेमो · SMS नहीं भेजा गया';
-
-  @override
   String get codeInvalid => 'गलत ओटीपी। सही चार अंक डालें।';
 
   @override
