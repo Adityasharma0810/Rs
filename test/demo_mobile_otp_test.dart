@@ -36,7 +36,7 @@ class _Auth extends AuthController {
   }
 }
 
-Future<_Auth> launch(
+Future<_Auth> _launch(
   WidgetTester tester,
   String screen, {
   String lang = 'en',
@@ -113,7 +113,7 @@ void main() {
     testWidgets(
       '$screen requires valid phone and correct code for this attempt',
       (tester) async {
-        final auth = await launch(tester, screen);
+        final auth = await _launch(tester, screen);
         for (final value in ['', '1111122222']) {
           await tester.enterText(mobile, value);
           await tapButton(tester, 'Get OTP');
@@ -146,7 +146,7 @@ void main() {
     testWidgets('$screen still handles email authentication responses', (
       tester,
     ) async {
-      final auth = await launch(tester, screen);
+      final auth = await _launch(tester, screen);
       auth.reject = true;
       auth.confirmEmail = true;
       await tester.enterText(mobile, '9876543210');
@@ -172,7 +172,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(360, 720);
       addTearDown(tester.view.reset);
-      await launch(tester, 'login', lang: language);
+      await _launch(tester, 'login', lang: language);
       final l = lookupAppLocalizations(Locale(language));
       await tester.enterText(mobile, '9876543210');
       await tapButton(tester, l.authGetOtp);
